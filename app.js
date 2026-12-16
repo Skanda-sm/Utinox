@@ -310,6 +310,7 @@
     window.addEventListener('resize', resize);
 
     canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -318,7 +319,7 @@
       dragging = false;
     });
     window.addEventListener('pointermove', (e) => {
-      if (state.ecoMode) return;
+      if (state.ecoMode || e.pointerType === 'touch') return;
       if (dragging) {
         targetYaw += (e.clientX - lastX) * 0.007;
         targetPitch = Math.max(-0.5, Math.min(0.9, targetPitch + (e.clientY - lastY) * 0.006));
@@ -873,6 +874,8 @@
       });
 
       // 5. Archive tiles: dynamic 3D rotation & depth wave based on scroll position
+      const isCompact = window.innerWidth < 768;
+      const amp = isCompact ? 0.55 : 1;
       const tiles = document.querySelectorAll('#archiveGrid .archive-tile');
       tiles.forEach((tile, idx) => {
         if (state.ecoMode) {
@@ -881,16 +884,17 @@
           return;
         }
         const rect = tile.getBoundingClientRect();
+        if (rect.bottom < -160 || rect.top > vh + 160) return;
         const centerY = rect.top + rect.height * 0.5;
         const delta = clamp((centerY - vh * 0.5) / (vh * 0.6), -1.2, 1.2);
         const dir = idx % 2 === 0 ? 1 : -1;
-        const rotY = delta * 15 * dir;
-        const rotX = -delta * 10;
-        const rotZ = delta * 2.6 * dir;
+        const rotY = delta * 15 * dir * amp;
+        const rotX = -delta * 10 * amp;
+        const rotZ = delta * 2.6 * dir * amp;
         const scale = 1 - Math.min(0.1, Math.abs(delta) * 0.07);
-        const tz = (1 - Math.abs(delta)) * 18;
+        const tz = (1 - Math.abs(delta)) * 18 * amp;
         tile.style.transform = `perspective(950px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) translateZ(${tz.toFixed(1)}px) scale(${scale.toFixed(3)})`;
-        tile.style.opacity = String(Math.max(0.42, 1 - Math.abs(delta) * 0.38));
+        tile.style.opacity = String(Math.max(0.48, 1 - Math.abs(delta) * 0.34));
       });
 
       // 6. Subtle scroll-reactive parallax zoom/tilt on Workshop, R&D & Ghibli images
@@ -930,7 +934,10 @@
     const autoBtn = document.getElementById('orbitAutoBtn');
 
     const total = ALL_GALLERY_ITEMS.length;
-    const radius = window.innerWidth < 640 ? 340 : 520;
+    function getOrbitRadius() {
+      return window.innerWidth < 640 ? Math.min(275, Math.max(210, Math.round(window.innerWidth * 0.68))) : 520;
+    }
+
     orbitRing.innerHTML = '';
 
     ALL_GALLERY_ITEMS.forEach((item, idx) => {
@@ -938,8 +945,6 @@
       card.type = 'button';
       card.className = `orbit-card ${item.contain ? 'contain' : ''}`;
       if (item.dark && item.contain) card.style.background = '#050b16';
-      const angle = (360 / total) * idx;
-      card.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
       card.innerHTML = `
         <img src="${item.src}" alt="${item.title}" loading="lazy">
         <span class="archive-caption">${String(idx + 1).padStart(2, '0')} · ${item.title}</span>
@@ -947,6 +952,16 @@
       card.addEventListener('click', () => openLightbox(idx));
       orbitRing.appendChild(card);
     });
+
+    function layoutOrbitCards() {
+      const radius = getOrbitRadius();
+      orbitRing.querySelectorAll('.orbit-card').forEach((card, idx) => {
+        const angle = (360 / total) * idx;
+        card.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
+      });
+    }
+    layoutOrbitCards();
+    window.addEventListener('resize', layoutOrbitCards, { passive: true });
 
     function applyOrbitTransform() {
       orbitRing.style.transform = `rotateX(-6deg) rotateY(${state.orbitAngle.toFixed(2)}deg)`;
