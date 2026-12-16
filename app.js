@@ -280,22 +280,14 @@
 
     let w = 0;
     let h = 0;
-    let yaw = 0.45;
-    let pitch = 0.36;
-    let targetYaw = 0.45;
-    let targetPitch = 0.36;
-    let dragging = false;
-    let lastX = 0;
-    let lastY = 0;
-    let time = 0;
-    let rafId = null;
+    const yaw = 0.45;
+    const pitch = 0.36;
 
-    const particles = Array.from({ length: 56 }, (_, i) => ({
-      x: (Math.random() - 0.5) * 4.4,
-      y: (Math.random() - 0.5) * 2.4,
-      z: (Math.random() - 0.5) * 4.4,
-      size: 1 + (i % 3) * 0.8,
-      speed: 0.002 + Math.random() * 0.004
+    const particles = Array.from({ length: 40 }, (_, i) => ({
+      x: ((i * 73) % 100) / 100 * 4.4 - 2.2,
+      y: ((i * 41) % 100) / 100 * 2.4 - 1.2,
+      z: ((i * 29) % 100) / 100 * 4.4 - 2.2,
+      size: 1 + (i % 3) * 0.7
     }));
 
     function resize() {
@@ -305,33 +297,8 @@
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawStaticFrame();
     }
-    resize();
-    window.addEventListener('resize', resize);
-
-    canvas.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch') return;
-      dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-    });
-    window.addEventListener('pointerup', () => {
-      dragging = false;
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (state.ecoMode || e.pointerType === 'touch') return;
-      if (dragging) {
-        targetYaw += (e.clientX - lastX) * 0.007;
-        targetPitch = Math.max(-0.5, Math.min(0.9, targetPitch + (e.clientY - lastY) * 0.006));
-        lastX = e.clientX;
-        lastY = e.clientY;
-      } else {
-        const nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 0.32;
-        const ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 0.2;
-        targetYaw += (nx - (targetYaw % 0.6)) * 0.012;
-        targetPitch = 0.34 + ny;
-      }
-    });
 
     function project(x, y, z) {
       const cy = Math.cos(yaw);
@@ -489,16 +456,9 @@
       }
     }
 
-    function frame() {
+    function drawStaticFrame() {
+      if (!w || !h) return;
       ctx.clearRect(0, 0, w, h);
-
-      if (!dragging && !state.ecoMode) {
-        targetYaw += 0.0038;
-      }
-      yaw += (targetYaw - yaw) * 0.08;
-      pitch += (targetPitch - pitch) * 0.08;
-      time += 0.016;
-
       const palette = getThemeColors();
 
       // 3D Floor Horizon Grid
@@ -514,8 +474,8 @@
         const rad = ring === 0 ? 1.75 : 2.15;
         const segs = 40;
         for (let i = 0; i < segs; i++) {
-          const a1 = (i / segs) * Math.PI * 2 + time * (ring === 0 ? 0.2 : -0.15);
-          const a2 = ((i + 0.65) / segs) * Math.PI * 2 + time * (ring === 0 ? 0.2 : -0.15);
+          const a1 = (i / segs) * Math.PI * 2;
+          const a2 = ((i + 0.65) / segs) * Math.PI * 2;
           const yOff = ring === 0 ? 0.28 : -0.34;
           drawLine3D(
             [Math.cos(a1) * rad, yOff, Math.sin(a1) * rad],
@@ -526,12 +486,8 @@
         }
       }
 
-      // Volumetric Particles
+      // Static Particles
       particles.forEach((pt) => {
-        if (!state.ecoMode) {
-          pt.y -= pt.speed;
-          if (pt.y < -1.3) pt.y = 1.2;
-        }
         const p = project(pt.x, pt.y, pt.z);
         if (!p) return;
         ctx.fillStyle = palette.particle;
@@ -540,21 +496,13 @@
         ctx.fill();
       });
 
-      // Active 3D Drone Geometry
-      drawDroneGeometry(state.vehicleMode, time, palette);
-
-      if (!state.ecoMode) {
-        rafId = requestAnimationFrame(frame);
-      }
+      // Active Static 3D Drone Geometry
+      drawDroneGeometry(state.vehicleMode, 0, palette);
     }
 
-    frame();
-
-    // Re-render hook when eco mode toggles
-    window.__redrawHero3D = function () {
-      cancelAnimationFrame(rafId);
-      frame();
-    };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    window.__redrawHero3D = drawStaticFrame;
   }
 
   /* ========================================================================
@@ -576,12 +524,8 @@
       const p = PRODUCTS.find((item) => item.id === prodId) || PRODUCTS[0];
       state.vehicleMode = p.mode3d;
       stageFrame.classList.toggle('dark-photo', p.darkBg);
-      stageImg.style.opacity = '0.2';
-      setTimeout(() => {
-        stageImg.src = p.image;
-        stageImg.alt = p.name;
-        stageImg.style.opacity = '1';
-      }, 120);
+      stageImg.src = p.image;
+      stageImg.alt = p.name;
       stageName.textContent = `${p.sku} · ${p.name}`;
       statAlt.textContent = p.telemetry.alt;
       statRpm.textContent = p.telemetry.rpm;
@@ -591,7 +535,7 @@
       modeButtons.forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.product === prodId);
       });
-      if (state.ecoMode && window.__redrawHero3D) window.__redrawHero3D();
+      if (window.__redrawHero3D) window.__redrawHero3D();
     }
 
     modeButtons.forEach((btn) => {
@@ -600,52 +544,19 @@
 
     selectHeroProduct(featuredIds[0]);
 
-    // Eco & Ghibli Atmosphere Toggles
-    const ecoBtn = document.getElementById('ecoModeBtn');
     const ghibliBtn = document.getElementById('ghibliBoostBtn');
-
-    if (state.ecoMode) {
-      document.body.classList.add('eco-mode');
-      ecoBtn.textContent = '3D Mode: Eco';
+    if (ghibliBtn) {
+      ghibliBtn.addEventListener('click', () => {
+        state.ghibliBoost = !state.ghibliBoost;
+        document.body.classList.toggle('ghibli-boost', state.ghibliBoost);
+        ghibliBtn.textContent = state.ghibliBoost ? 'Sky: Ghibli Vivid' : 'Sky: Stealth';
+      });
     }
-
-    ecoBtn.addEventListener('click', () => {
-      state.ecoMode = !state.ecoMode;
-      document.body.classList.toggle('eco-mode', state.ecoMode);
-      ecoBtn.textContent = state.ecoMode ? '3D Mode: Eco' : '3D Mode: Full';
-      if (window.__redrawHero3D) window.__redrawHero3D();
-      window.dispatchEvent(new Event('scroll'));
-      showToast(state.ecoMode ? 'Eco-Performance 3D mode enabled.' : 'Full 60fps 3D telemetry engine active.');
-    });
-
-    ghibliBtn.addEventListener('click', () => {
-      state.ghibliBoost = !state.ghibliBoost;
-      document.body.classList.toggle('ghibli-boost', state.ghibliBoost);
-      ghibliBtn.textContent = state.ghibliBoost ? 'Sky: Ghibli Vivid' : 'Sky: Stealth';
-    });
   }
 
   /* ========================================================================
-     4. RENDER FLEET CATALOGUE + 3D TILT CARDS
+     4. RENDER FLEET CATALOGUE (Static Cards)
      ======================================================================== */
-  function attachTiltEffect(card) {
-    card.addEventListener(
-      'animationend',
-      () => card.classList.remove('card-kinetic-in'),
-      { once: true }
-    );
-    card.addEventListener('pointermove', (e) => {
-      if (state.ecoMode || window.innerWidth < 768) return;
-      const rect = card.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      card.style.transform = `rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg) translateY(-4px)`;
-    });
-    card.addEventListener('pointerleave', () => {
-      card.style.transform = '';
-    });
-  }
-
   function renderFleet() {
     const grid = document.getElementById('fleetGrid');
     const list =
@@ -654,10 +565,9 @@
         : PRODUCTS.filter((p) => p.category === state.activeFilter);
 
     grid.innerHTML = '';
-    list.forEach((p, idx) => {
+    list.forEach((p) => {
       const card = document.createElement('article');
-      card.className = 'tilt-card card-kinetic-in';
-      card.style.animationDelay = `${idx * 65}ms`;
+      card.className = 'tilt-card';
       const specEntries = Object.entries(p.specs).slice(0, 3);
       card.innerHTML = `
         <div class="card-media ${p.darkBg ? 'photo-full' : ''}">
@@ -680,7 +590,6 @@
           </div>
         </div>
       `;
-      attachTiltEffect(card);
       grid.appendChild(card);
     });
 
@@ -716,17 +625,15 @@
       'ws-fpv-ops': 13,
       'ws-pilot-cohort': 14
     };
-    WORKSHOPS.forEach((ws, idx) => {
+    WORKSHOPS.forEach((ws) => {
       const card = document.createElement('article');
-      card.className = 'workshop-card card-kinetic-in';
-      card.dataset.scrollCard = '';
-      card.style.animationDelay = `${idx * 80}ms`;
+      card.className = 'workshop-card';
       const gIdx = galleryIndexById[ws.id] ?? 10;
       card.innerHTML = `
-        <div class="workshop-media" data-mask-reveal="wipe">
+        <div class="workshop-media">
           <img src="${ws.image}" alt="${ws.title}" loading="lazy">
           <span class="seat-pill">${ws.seatsLeft} Seats Open</span>
-          <button type="button" class="stage-pop-pill" data-open-holo="${gIdx}">Lab 3D ↗</button>
+          <button type="button" class="stage-pop-pill" data-open-holo="${gIdx}">View Lab ↗</button>
         </div>
         <div class="workshop-body">
           <div class="workshop-meta">
@@ -741,7 +648,6 @@
           </div>
         </div>
       `;
-      attachTiltEffect(card);
       grid.appendChild(card);
     });
 
@@ -751,7 +657,7 @@
   }
 
   /* ========================================================================
-     6. VISUAL ARCHIVE (Scroll-Kinetic 3D Matrix + 3D Orbital Ring)
+     6. VISUAL ARCHIVE (Static Clean Grid + Modal Triggers)
      ======================================================================== */
   function renderArchive() {
     const grid = document.getElementById('archiveGrid');
@@ -760,10 +666,9 @@
       const tile = document.createElement('button');
       tile.type = 'button';
       tile.className = `archive-tile ${item.contain ? 'contain' : ''}`;
-      tile.dataset.idx = String(idx);
       if (item.dark && item.contain) tile.style.background = '#050b16';
       tile.innerHTML = `
-        <span class="archive-pop-badge">POP 3D ↗</span>
+        <span class="archive-pop-badge">VIEW ↗</span>
         <img src="${item.src}" alt="${item.title}" loading="lazy">
         <span class="archive-caption">${String(idx + 1).padStart(2, '0')} · ${item.title}</span>
       `;
@@ -772,315 +677,13 @@
     });
   }
 
-  function initScrollKineticGallery() {
-    let ticking = false;
-    const progressBar = document.getElementById('scrollProgressBar');
-    const flightArcPath = document.querySelector('.flight-arc-path');
-    const rdBridgeFill = document.getElementById('rdBridgeFill');
-
-    // Kinetic text & panel reveals via IntersectionObserver
-    const kineticNodes = document.querySelectorAll('[data-kinetic-reveal]');
-    const kineticObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-          }
-        });
-      },
-      { threshold: 0.14 }
-    );
-    kineticNodes.forEach((n) => kineticObserver.observe(n));
-
-    // Attach 3D tilt hover to R&D cards too
-    document.querySelectorAll('.rd-card').forEach((card) => attachTiltEffect(card));
-
-    // Delegated click handler for all Holographic Inspect triggers
+  function initImageModalTriggers() {
     document.addEventListener('click', (e) => {
       const trigger = e.target.closest('[data-open-holo]');
       if (!trigger) return;
       const idx = Number(trigger.dataset.openHolo);
       if (!Number.isNaN(idx)) openLightbox(idx);
     });
-
-    function clamp(val, min, max) {
-      return Math.max(min, Math.min(max, val));
-    }
-
-    function updateScrollTransforms() {
-      ticking = false;
-      const vh = window.innerHeight || 800;
-      const docHeight = Math.max(1, document.documentElement.scrollHeight - vh);
-      if (progressBar) {
-        progressBar.style.width = `${clamp((window.scrollY / docHeight) * 100, 0, 100).toFixed(2)}%`;
-      }
-
-      // 1. Mask-Image / Clip-Path Scroll-Scrubbed Reveals (Ghibli Panorama, R&D CAD/Field, Workshops)
-      document.querySelectorAll('[data-mask-reveal]').forEach((el) => {
-        if (state.ecoMode) {
-          el.style.clipPath = 'inset(0% 0% 0% 0% round 0px)';
-          return;
-        }
-        const rect = el.getBoundingClientRect();
-        // Progress 0 when entering bottom of viewport -> 1 when well inside viewport
-        const progress = clamp((vh - rect.top) / (vh * 0.65), 0, 1);
-        const type = el.dataset.maskReveal;
-        if (type === 'iris') {
-          const insetV = ((1 - progress) * 12).toFixed(2);
-          const insetH = ((1 - progress) * 10).toFixed(2);
-          const rad = ((1 - progress) * 42).toFixed(1);
-          el.style.clipPath = `inset(${insetV}% ${insetH}% ${insetV}% ${insetH}% round ${rad}px)`;
-        } else {
-          const rightClip = ((1 - progress) * 26).toFixed(2);
-          const topClip = ((1 - progress) * 8).toFixed(2);
-          el.style.clipPath = `inset(${topClip}% ${rightClip}% 0% 0% round 12px)`;
-        }
-      });
-
-      // 2. Scrubbed SVG Flight Arc on Ghibli Sky Panorama
-      if (flightArcPath) {
-        const ghibliEl = document.getElementById('ghibli-horizon');
-        if (ghibliEl) {
-          const rect = ghibliEl.getBoundingClientRect();
-          const p = clamp((vh - rect.top) / (vh * 0.85), 0, 1);
-          flightArcPath.style.strokeDashoffset = String(Math.round(680 * (1 - p)));
-        }
-      }
-
-      // 3. Scrubbed R&D Stage-01-to-Stage-02 Pipeline Bridge
-      if (rdBridgeFill) {
-        const rdEl = document.getElementById('rd-solutions');
-        if (rdEl) {
-          const rect = rdEl.getBoundingClientRect();
-          const p = clamp((vh - rect.top) / (vh * 0.9), 0.12, 1);
-          rdBridgeFill.style.width = `${(p * 100).toFixed(1)}%`;
-        }
-      }
-
-      // 4. Scroll-scrubbed 3D card tilt on Ghibli, R&D & Workshop cards
-      document.querySelectorAll('[data-scroll-card]').forEach((card, idx) => {
-        if (state.ecoMode || card.matches(':hover')) {
-          if (state.ecoMode) card.style.transform = '';
-          return;
-        }
-        const rect = card.getBoundingClientRect();
-        if (rect.bottom < -120 || rect.top > vh + 120) return;
-        const delta = clamp((rect.top + rect.height * 0.5 - vh * 0.5) / (vh * 0.75), -1, 1);
-        const dir = idx % 2 === 0 ? 1 : -1;
-        const rotX = -delta * 5.5;
-        const rotY = delta * 4.5 * dir;
-        const scale = 1 - Math.abs(delta) * 0.035;
-        card.style.transform = `perspective(1200px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-      });
-
-      // 5. Archive tiles: dynamic 3D rotation & depth wave based on scroll position
-      const isCompact = window.innerWidth < 768;
-      const amp = isCompact ? 0.55 : 1;
-      const tiles = document.querySelectorAll('#archiveGrid .archive-tile');
-      tiles.forEach((tile, idx) => {
-        if (state.ecoMode) {
-          tile.style.transform = '';
-          tile.style.opacity = '1';
-          return;
-        }
-        const rect = tile.getBoundingClientRect();
-        if (rect.bottom < -160 || rect.top > vh + 160) return;
-        const centerY = rect.top + rect.height * 0.5;
-        const delta = clamp((centerY - vh * 0.5) / (vh * 0.6), -1.2, 1.2);
-        const dir = idx % 2 === 0 ? 1 : -1;
-        const rotY = delta * 15 * dir * amp;
-        const rotX = -delta * 10 * amp;
-        const rotZ = delta * 2.6 * dir * amp;
-        const scale = 1 - Math.min(0.1, Math.abs(delta) * 0.07);
-        const tz = (1 - Math.abs(delta)) * 18 * amp;
-        tile.style.transform = `perspective(950px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) translateZ(${tz.toFixed(1)}px) scale(${scale.toFixed(3)})`;
-        tile.style.opacity = String(Math.max(0.48, 1 - Math.abs(delta) * 0.34));
-      });
-
-      // 6. Subtle scroll-reactive parallax zoom/tilt on Workshop, R&D & Ghibli images
-      document.querySelectorAll('.workshop-media img, .rd-field-stage img, .ghibli-canvas-stage img').forEach((img, idx) => {
-        if (state.ecoMode) {
-          img.style.transform = '';
-          return;
-        }
-        const rect = img.getBoundingClientRect();
-        if (rect.bottom < -100 || rect.top > vh + 100) return;
-        const delta = clamp((rect.top + rect.height * 0.5 - vh * 0.5) / vh, -1, 1);
-        const rot = delta * 2.2 * (idx % 2 === 0 ? 1 : -1);
-        const shiftY = delta * 12;
-        img.style.transform = `scale(1.06) translateY(${shiftY.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;
-      });
-    }
-
-    function requestUpdate() {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateScrollTransforms);
-      }
-    }
-
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate, { passive: true });
-    requestUpdate();
-  }
-
-  function initOrbitRing() {
-    const modeGridBtn = document.getElementById('modeGridBtn');
-    const modeOrbitBtn = document.getElementById('modeOrbitBtn');
-    const archiveGrid = document.getElementById('archiveGrid');
-    const orbitWrap = document.getElementById('orbitStageWrap');
-    const orbitRing = document.getElementById('orbitRing');
-    const orbitViewport = document.getElementById('orbitViewport');
-    const autoBtn = document.getElementById('orbitAutoBtn');
-
-    const total = ALL_GALLERY_ITEMS.length;
-    function getOrbitRadius() {
-      return window.innerWidth < 640 ? Math.min(275, Math.max(210, Math.round(window.innerWidth * 0.68))) : 520;
-    }
-
-    orbitRing.innerHTML = '';
-
-    ALL_GALLERY_ITEMS.forEach((item, idx) => {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = `orbit-card ${item.contain ? 'contain' : ''}`;
-      if (item.dark && item.contain) card.style.background = '#050b16';
-      card.innerHTML = `
-        <img src="${item.src}" alt="${item.title}" loading="lazy">
-        <span class="archive-caption">${String(idx + 1).padStart(2, '0')} · ${item.title}</span>
-      `;
-      card.addEventListener('click', () => openLightbox(idx));
-      orbitRing.appendChild(card);
-    });
-
-    function layoutOrbitCards() {
-      const radius = getOrbitRadius();
-      orbitRing.querySelectorAll('.orbit-card').forEach((card, idx) => {
-        const angle = (360 / total) * idx;
-        card.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
-      });
-    }
-    layoutOrbitCards();
-    window.addEventListener('resize', layoutOrbitCards, { passive: true });
-
-    function applyOrbitTransform() {
-      orbitRing.style.transform = `rotateX(-6deg) rotateY(${state.orbitAngle.toFixed(2)}deg)`;
-    }
-
-    function setArchiveMode(mode) {
-      state.archiveMode = mode;
-      const isOrbit = mode === 'orbit';
-      archiveGrid.hidden = isOrbit;
-      orbitWrap.hidden = !isOrbit;
-      modeGridBtn.classList.toggle('active', !isOrbit);
-      modeOrbitBtn.classList.toggle('active', isOrbit);
-      applyOrbitTransform();
-    }
-
-    modeGridBtn.addEventListener('click', () => setArchiveMode('grid'));
-    modeOrbitBtn.addEventListener('click', () => setArchiveMode('orbit'));
-
-    document.getElementById('orbitPrevBtn').addEventListener('click', () => {
-      state.orbitAngle += 360 / total;
-      applyOrbitTransform();
-    });
-    document.getElementById('orbitNextBtn').addEventListener('click', () => {
-      state.orbitAngle -= 360 / total;
-      applyOrbitTransform();
-    });
-    autoBtn.addEventListener('click', () => {
-      state.orbitAuto = !state.orbitAuto;
-      autoBtn.textContent = `Auto-Orbit: ${state.orbitAuto ? 'On' : 'Off'}`;
-    });
-
-    // Drag to spin the 3D ring
-    let dragging = false;
-    let startX = 0;
-    orbitViewport.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      startX = e.clientX;
-    });
-    window.addEventListener('pointerup', () => {
-      dragging = false;
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!dragging || state.archiveMode !== 'orbit') return;
-      state.orbitAngle += (e.clientX - startX) * 0.28;
-      startX = e.clientX;
-      applyOrbitTransform();
-    });
-
-    // Spin boost when scrolling vertically while in orbit mode
-    let lastScrollY = window.scrollY;
-    window.addEventListener(
-      'scroll',
-      () => {
-        const dy = window.scrollY - lastScrollY;
-        lastScrollY = window.scrollY;
-        if (state.archiveMode === 'orbit' && !state.ecoMode) {
-          state.orbitAngle += dy * 0.12;
-          applyOrbitTransform();
-        }
-      },
-      { passive: true }
-    );
-
-    function orbitLoop() {
-      if (state.archiveMode === 'orbit' && state.orbitAuto && !dragging && !state.ecoMode) {
-        state.orbitAngle -= 0.18;
-        applyOrbitTransform();
-      }
-      requestAnimationFrame(orbitLoop);
-    }
-    orbitLoop();
-
-    window.__openOrbitMode = () => setArchiveMode('orbit');
-  }
-
-  function initSpotlightPop() {
-    const pop = document.getElementById('holoSpotlightPop');
-    const closeBtn = document.getElementById('holoSpotClose');
-    const archiveSec = document.getElementById('archive');
-    if (!pop || !archiveSec) return;
-
-    let dismissed = false;
-    let shownOnce = false;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !dismissed && !shownOnce && !state.ecoMode) {
-            shownOnce = true;
-            pop.classList.add('show');
-            pop.setAttribute('aria-hidden', 'false');
-          } else if (!entry.isIntersecting && pop.classList.contains('show')) {
-            pop.classList.remove('show');
-            pop.setAttribute('aria-hidden', 'true');
-          }
-        });
-      },
-      { threshold: 0.2 }
-    );
-    observer.observe(archiveSec);
-
-    closeBtn.addEventListener('click', () => {
-      dismissed = true;
-      pop.classList.remove('show');
-      pop.setAttribute('aria-hidden', 'true');
-    });
-
-    document.getElementById('spotOrbitBtn').addEventListener('click', () => {
-      if (window.__openOrbitMode) window.__openOrbitMode();
-      pop.classList.remove('show');
-      archiveSec.scrollIntoView({ behavior: 'smooth' });
-    });
-
-    document.getElementById('spotPopupBtn').addEventListener('click', () => {
-      pop.classList.remove('show');
-      openLightbox(2);
-    });
-
-    document.getElementById('launchTourBtn').addEventListener('click', () => openLightbox(0, true));
   }
 
   /* ========================================================================
@@ -1263,14 +866,10 @@
     });
   }
 
-  function openLightbox(startIdx = 0, autoStart = false) {
-    clearInterval(state.lightboxAutoTimer);
+  function openLightbox(startIdx = 0) {
     state.lightboxIdx = ((startIdx % ALL_GALLERY_ITEMS.length) + ALL_GALLERY_ITEMS.length) % ALL_GALLERY_ITEMS.length;
-    let spinning = false;
-    let zoomed = false;
-    let autoPlay = autoStart;
 
-    function renderHoloContent() {
+    function renderStaticViewer() {
       const idx = state.lightboxIdx;
       const item = ALL_GALLERY_ITEMS[idx];
       openModal(`
@@ -1282,21 +881,17 @@
             <h2 class="section-title" style="font-size:1.35rem;">${item.title}</h2>
           </div>
           <div class="holo-btn-group">
-            <button type="button" class="btn-pill-sm" id="holoSpinBtn">${spinning ? 'Spin 3D: On' : 'Spin 3D: Off'}</button>
-            <button type="button" class="btn-pill-sm" id="holoZoomBtn">${zoomed ? 'Zoom: 1.5x' : 'Zoom: 1x'}</button>
-            <button type="button" class="btn-pill-sm" id="holoAutoBtn">${autoPlay ? 'Tour: Playing' : 'Tour: Paused'}</button>
             ${item.productId ? `<button type="button" class="btn-pill-sm" id="holoSpecJumpBtn" style="background:var(--brand-blue);color:#fff;">Specs &amp; Price →</button>` : ''}
           </div>
         </div>
 
-        <div class="holo-stage ${spinning ? 'spinning' : ''}" id="holoStage" style="background:${item.dark ? '#060d18' : '#f5f8fd'};">
+        <div class="holo-stage" id="holoStage" style="background:${item.dark ? '#060d18' : '#f5f8fd'};">
           <button type="button" class="holo-nav-btn prev" id="holoPrevBtn" aria-label="Previous image">←</button>
           <img
             id="holoStageImg"
             class="holo-stage-img"
             src="${item.src}"
             alt="${item.title}"
-            style="transform:${zoomed ? 'scale(1.5)' : 'scale(1)'};"
           />
           <button type="button" class="holo-nav-btn next" id="holoNextBtn" aria-label="Next image">→</button>
         </div>
@@ -1312,41 +907,13 @@
         </div>
       `);
 
-      const stage = document.getElementById('holoStage');
-      const img = document.getElementById('holoStageImg');
-
-      stage.addEventListener('pointermove', (e) => {
-        if (spinning || state.ecoMode) return;
-        const r = stage.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        const sc = zoomed ? 1.5 : 1.03;
-        img.style.transform = `scale(${sc}) rotateX(${(-y * 14).toFixed(2)}deg) rotateY(${(x * 18).toFixed(2)}deg)`;
-      });
-      stage.addEventListener('pointerleave', () => {
-        if (!spinning) img.style.transform = zoomed ? 'scale(1.5)' : 'scale(1)';
-      });
-
       document.getElementById('holoPrevBtn').addEventListener('click', () => {
         state.lightboxIdx = (state.lightboxIdx - 1 + ALL_GALLERY_ITEMS.length) % ALL_GALLERY_ITEMS.length;
-        renderHoloContent();
+        renderStaticViewer();
       });
       document.getElementById('holoNextBtn').addEventListener('click', () => {
         state.lightboxIdx = (state.lightboxIdx + 1) % ALL_GALLERY_ITEMS.length;
-        renderHoloContent();
-      });
-      document.getElementById('holoSpinBtn').addEventListener('click', () => {
-        spinning = !spinning;
-        renderHoloContent();
-      });
-      document.getElementById('holoZoomBtn').addEventListener('click', () => {
-        zoomed = !zoomed;
-        renderHoloContent();
-      });
-      document.getElementById('holoAutoBtn').addEventListener('click', () => {
-        autoPlay = !autoPlay;
-        syncAutoTimer();
-        document.getElementById('holoAutoBtn').textContent = autoPlay ? 'Tour: Playing' : 'Tour: Paused';
+        renderStaticViewer();
       });
 
       const specBtn = document.getElementById('holoSpecJumpBtn');
@@ -1357,26 +924,12 @@
       document.querySelectorAll('[data-thumb-idx]').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.lightboxIdx = Number(btn.dataset.thumbIdx);
-          renderHoloContent();
+          renderStaticViewer();
         });
       });
-
-      const activeThumb = document.querySelector('.holo-thumb.active');
-      if (activeThumb) activeThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
 
-    function syncAutoTimer() {
-      clearInterval(state.lightboxAutoTimer);
-      if (autoPlay) {
-        state.lightboxAutoTimer = setInterval(() => {
-          state.lightboxIdx = (state.lightboxIdx + 1) % ALL_GALLERY_ITEMS.length;
-          renderHoloContent();
-        }, 3200);
-      }
-    }
-
-    renderHoloContent();
-    syncAutoTimer();
+    renderStaticViewer();
   }
 
   /* ========================================================================
@@ -1399,10 +952,9 @@
   }
 
   /* ========================================================================
-     9. ELEMENTIC SPECTRUM, CURSOR AURA, MAGNETIC CTAs & KINETIC COUNTERS
+     9. ELEMENTIC SPECTRUM SWITCHER (Static Palette Control)
      ======================================================================== */
-  function initElementicExperience() {
-    // Live Spectrum Switcher
+  function initThemeSwitcher() {
     const themes = [
       { id: 'aurora', label: 'Aurora' },
       { id: 'solar', label: 'Solar' },
@@ -1417,74 +969,14 @@
         const next = themes[themeIdx];
         document.body.dataset.theme = next.id;
         themeLabel.textContent = next.label;
-        if (state.ecoMode && window.__redrawHero3D) window.__redrawHero3D();
-        showToast(`Elementic Palette: ${next.label} active.`);
+        if (window.__redrawHero3D) window.__redrawHero3D();
+        showToast(`Palette: ${next.label} active.`);
       });
     }
-
-    // Smooth Cursor Glow Aura
-    const aura = document.getElementById('cursorAura');
-    if (aura && window.matchMedia('(pointer: fine)').matches) {
-      let ax = window.innerWidth * 0.5;
-      let ay = window.innerHeight * 0.4;
-      let tx = ax;
-      let ty = ay;
-      window.addEventListener(
-        'pointermove',
-        (e) => {
-          tx = e.clientX;
-          ty = e.clientY;
-        },
-        { passive: true }
-      );
-      function auraLoop() {
-        if (!state.ecoMode) {
-          ax += (tx - ax) * 0.14;
-          ay += (ty - ay) * 0.14;
-          aura.style.left = `${ax.toFixed(1)}px`;
-          aura.style.top = `${ay.toFixed(1)}px`;
-        }
-        requestAnimationFrame(auraLoop);
-      }
-      auraLoop();
-    }
-
-    // Magnetic Pull on Primary & Ghost CTAs
-    document.querySelectorAll('.btn-primary, .btn-ghost').forEach((btn) => {
-      btn.addEventListener('pointermove', (e) => {
-        if (state.ecoMode || window.innerWidth < 768) return;
-        const r = btn.getBoundingClientRect();
-        const dx = (e.clientX - (r.left + r.width / 2)) * 0.18;
-        const dy = (e.clientY - (r.top + r.height / 2)) * 0.22;
-        btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
-      });
-      btn.addEventListener('pointerleave', () => {
-        btn.style.transform = '';
-      });
-    });
-
-    // Animated Count-Up Hero Metrics
-    document.querySelectorAll('[data-count]').forEach((el) => {
-      const target = Number(el.dataset.count) || 0;
-      const suffix = el.dataset.suffix || '';
-      if (state.ecoMode || target <= 0) {
-        el.textContent = `${target}${suffix}`;
-        return;
-      }
-      const start = performance.now();
-      const duration = 1150;
-      function stepCount(now) {
-        const p = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = `${Math.round(target * eased)}${suffix}`;
-        if (p < 1) requestAnimationFrame(stepCount);
-      }
-      requestAnimationFrame(stepCount);
-    });
   }
 
   /* ========================================================================
-     10. OPENING 3-AIRCRAFT FLY-BY + PLAIN WINDOW INTRO SEQUENCE
+     10. OPTIMIZED OPENING 3-AIRCRAFT FLY-BY + PLAIN WINDOW INTRO SEQUENCE
      ======================================================================== */
   function initFlightIntro() {
     const overlay = document.getElementById('flightIntroOverlay');
@@ -1501,7 +993,7 @@
 
     function finishIntro() {
       clearTimers();
-      overlay.classList.remove('playing', 'window-phase', 'reveal-inside', 'expand-full');
+      overlay.classList.remove('playing', 'window-phase', 'reveal-inside', 'expand-full', 'fade-out');
       overlay.classList.add('done');
     }
 
@@ -1511,14 +1003,14 @@
         finishIntro();
         return;
       }
-      overlay.classList.remove('done', 'playing', 'window-phase', 'reveal-inside', 'expand-full');
-      void overlay.offsetWidth; // restart CSS keyframe animations cleanly on replay
+      overlay.classList.remove('done', 'playing', 'window-phase', 'reveal-inside', 'expand-full', 'fade-out');
+      void overlay.offsetWidth;
       overlay.classList.add('playing');
 
-      timers.push(setTimeout(() => overlay.classList.add('window-phase'), 2450));
-      timers.push(setTimeout(() => overlay.classList.add('reveal-inside'), 3100));
-      timers.push(setTimeout(() => overlay.classList.add('expand-full'), 3700));
-      timers.push(setTimeout(() => finishIntro(), 4500));
+      timers.push(setTimeout(() => overlay.classList.add('window-phase'), 2000));
+      timers.push(setTimeout(() => overlay.classList.add('reveal-inside'), 2500));
+      timers.push(setTimeout(() => overlay.classList.add('expand-full', 'fade-out'), 3050));
+      timers.push(setTimeout(() => finishIntro(), 3520));
     }
 
     if (skipBtn) skipBtn.addEventListener('click', finishIntro);
@@ -1544,10 +1036,8 @@
     initCatalogueFilters();
     renderWorkshops();
     renderArchive();
-    initScrollKineticGallery();
-    initOrbitRing();
-    initSpotlightPop();
-    initElementicExperience();
+    initImageModalTriggers();
+    initThemeSwitcher();
     initQueryForm();
 
     document.addEventListener('keydown', (e) => {

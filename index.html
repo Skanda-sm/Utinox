@@ -61,7 +61,6 @@
     </div>
 
     <!-- Plain Window that appears after fly-by, then opens into the current page -->
-    <div class="intro-window-shade" id="introWindowShade" aria-hidden="true"></div>
     <div class="intro-plain-window" id="introPlainWindow">
       <div class="plain-window-chrome" id="plainWindowChrome">
         <span class="win-dots"><i></i><i></i><i></i></span>
@@ -74,34 +73,11 @@
   </div>
 
   <div class="telemetry-grid-bg" aria-hidden="true"></div>
-  <div class="cursor-aura" id="cursorAura" aria-hidden="true"></div>
-
-  <!-- Elementic Floating Geometry & Morphing Aurora Orbs -->
-  <div class="elementic-cosmos" aria-hidden="true">
-    <div class="aurora-orb orb-1"></div>
-    <div class="aurora-orb orb-2"></div>
-    <div class="aurora-orb orb-3"></div>
-    <svg class="geo-shard shard-1" viewBox="0 0 100 100">
-      <polygon points="50,4 94,28 94,72 50,96 6,72 6,28" fill="none" stroke="currentColor" stroke-width="1.6" />
-      <polygon points="50,18 80,35 80,65 50,82 20,65 20,35" fill="none" stroke="currentColor" stroke-width="1" opacity="0.6" />
-    </svg>
-    <svg class="geo-shard shard-2" viewBox="0 0 100 100">
-      <polygon points="50,8 92,84 8,84" fill="none" stroke="currentColor" stroke-width="1.6" />
-      <circle cx="50" cy="58" r="14" fill="none" stroke="currentColor" stroke-width="1.2" />
-    </svg>
-    <svg class="geo-shard shard-3" viewBox="0 0 100 100">
-      <rect x="20" y="20" width="60" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" transform="rotate(45 50 50)" />
-      <circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 6" />
-    </svg>
-  </div>
 
   <!-- ======================================================================
        HEADER & HAMBURGER SIDE MENU (Present on every view per brief)
        ====================================================================== -->
   <header class="topbar" id="topbar">
-    <div class="scroll-progress-track" aria-hidden="true">
-      <div class="scroll-progress-bar" id="scrollProgressBar"></div>
-    </div>
     <div class="container topbar-inner">
       <a href="#hero" class="brand-link" aria-label="ULTINOX Home">
         <div class="brand-logo-wrap">
@@ -207,7 +183,7 @@
         <div class="hero-copy">
           <span class="eyebrow">
             <span class="pulse-dot" aria-hidden="true"></span>
-            Aerospace Engineering · Drag Canvas to Orbit 3D Airframe
+            Aerospace Engineering · Agricultural, FPV &amp; Flight Academy
           </span>
           <h1 class="hero-title">
             Next-Gen <span class="accent">3D Aerial</span> Mobility &amp; Flight Systems
@@ -223,15 +199,15 @@
 
           <div class="hero-metrics">
             <div class="metric-chip">
-              <strong><span data-count="4" data-suffix="+">4+</span> Fleet</strong>
+              <strong>4+ Fleet</strong>
               <span>Airframe Classes</span>
             </div>
             <div class="metric-chip">
-              <strong><span data-count="100" data-suffix="%">100%</span> Hands-On</strong>
+              <strong>100% Hands-On</strong>
               <span>Build &amp; Flight Labs</span>
             </div>
             <div class="metric-chip">
-              <strong><span data-count="16" data-suffix="+">16+</span> Assets</strong>
+              <strong>16+ Assets</strong>
               <span>CAD to Field Ops</span>
             </div>
           </div>
@@ -280,7 +256,7 @@
           </div>
 
           <div class="hud-controls-row">
-            <button type="button" class="btn-pill-sm" id="ecoModeBtn">3D Mode: Full</button>
+            <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);">3D Wireframe Backdrop</span>
             <button type="button" class="btn-pill-sm" id="ghibliBoostBtn">Sky: Stealth</button>
           </div>
         </aside>
@@ -288,28 +264,22 @@
     </section>
 
     <!-- ======================================================================
-         ELEMENTIC KINETIC MARQUEE & 4-PILLAR ENERGY RIBBON
+         CAPABILITY RIBBON & 4-PILLAR OVERVIEW
          ====================================================================== -->
-    <div class="elementic-marquee-wrap" aria-hidden="true">
-      <div class="elementic-marquee-track">
+    <div class="capability-ribbon" aria-hidden="true">
+      <div class="container capability-ribbon-inner">
         <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
         <span>FPV CARBON RACERS</span><span class="sep">✦</span>
         <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
         <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
         <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
+        <span>CUSTOM CAD R&amp;D</span>
       </div>
     </div>
 
     <section class="section elementic-pillars-sec">
       <div class="container">
-        <div class="elementic-pillars" data-kinetic-reveal>
+        <div class="elementic-pillars">
           <article class="pillar-card">
             <div class="pillar-icon aero">
               <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
@@ -361,39 +331,27 @@
          ====================================================================== -->
     <section class="section" id="ghibli-horizon">
       <div class="container">
-        <div class="ghibli-panorama-card" data-scroll-card>
-          <div class="ghibli-canvas-stage" data-mask-reveal="iris">
+        <div class="ghibli-panorama-card">
+          <div class="ghibli-canvas-stage">
             <img
               src="assets/ghibli-flight-field.jpg"
               alt="Studio Ghibli inspired aerial flight field with agricultural multirotor and FPV drone soaring over sunlit terraces"
               style="width: 100%; height: 100%; object-fit: cover"
               loading="lazy"
             />
-            <svg class="flight-arc-svg" viewBox="0 0 600 360" aria-hidden="true">
-              <path
-                class="flight-arc-path"
-                d="M 45 270 Q 210 65 365 155 T 555 85"
-                fill="none"
-                stroke="#dce8f7"
-                stroke-width="2.2"
-                stroke-dasharray="8 8"
-              />
-              <circle class="flight-arc-node" cx="365" cy="155" r="6" fill="#78a2dc" />
-              <circle class="flight-arc-node pulse" cx="555" cy="85" r="10" fill="none" stroke="#dce8f7" stroke-width="2" />
-            </svg>
-            <button type="button" class="stage-pop-pill" data-open-holo="2">Inspect 3D Art ↗</button>
+            <button type="button" class="stage-pop-pill" data-open-holo="2">Inspect Art ↗</button>
             <span class="ghibli-overlay-badge">
               SKY-HORIZON ART // Autonomous Multirotor &amp; FPV Formation
             </span>
           </div>
 
-          <div class="ghibli-story-panel" data-kinetic-reveal>
+          <div class="ghibli-story-panel">
             <span class="section-tag">02 · Innovating Mobility</span>
             <h2 class="section-title">Where Open-Sky Craft Meets Precision Avionics</h2>
             <p class="card-desc">
               ULTINOX bridges painterly open-sky exploration with rugged Indian field engineering—delivering custom spraying multirotors, agile FPV platforms, fixed-wing trainers, and structured build-and-fly labs.
             </p>
-            <div class="brand-identity-strip" data-open-holo="1" role="button" tabindex="0" title="Click to inspect brand emblem in 3D">
+            <div class="brand-identity-strip" data-open-holo="1" role="button" tabindex="0" title="Click to view brand emblem">
               <img
                 src="WhatsApp Image 2026-12-15 at 13.58.35.jpeg"
                 alt="ULTINOX Official Studio Crest"
@@ -414,12 +372,12 @@
          ====================================================================== -->
     <section class="section" id="hangar">
       <div class="container">
-        <div class="section-header" data-kinetic-reveal>
+        <div class="section-header">
           <div>
-            <span class="section-tag">03 · 3D Flight Hangar</span>
+            <span class="section-tag">03 · Flight Hangar</span>
             <h2 class="section-title">Autonomous Fleet, FPV &amp; DIY Kits</h2>
             <p class="section-desc">
-              Hover cards for 3D perspective depth, inspect hardware specifications, or queue directly via Razorpay Pay Link and WhatsApp desk.
+              Inspect hardware specifications or queue directly via Razorpay Pay Link and WhatsApp desk.
             </p>
           </div>
           <div class="filter-bar" role="group" aria-label="Filter drone catalogue">
@@ -441,7 +399,7 @@
          ====================================================================== -->
     <section class="section" id="workshops">
       <div class="container">
-        <div class="section-header" data-kinetic-reveal>
+        <div class="section-header">
           <div>
             <span class="section-tag">04 · Upcoming Batches</span>
             <h2 class="section-title">Hands-On Workshops &amp; Pilot Training</h2>
@@ -461,7 +419,7 @@
          ====================================================================== -->
     <section class="section" id="rd-solutions">
       <div class="container">
-        <div class="section-header" data-kinetic-reveal>
+        <div class="section-header">
           <div>
             <span class="section-tag">05 · R&amp;D Solutions</span>
             <h2 class="section-title">From Isometric CAD Twin to Field Hexacopter</h2>
@@ -471,21 +429,13 @@
           </div>
         </div>
 
-        <div class="rd-pipeline-bridge" aria-hidden="true">
-          <span>STAGE 01 // PARAMETRIC CAD</span>
-          <div class="rd-bridge-track"><div class="rd-bridge-fill" id="rdBridgeFill"></div></div>
-          <span>STAGE 02 // FIELD FLIGHT OPS</span>
-        </div>
-
         <div class="rd-grid">
-          <article class="rd-card rd-cad-card" data-scroll-card>
-            <div class="rd-media contain rd-cad-stage" data-mask-reveal="wipe">
+          <article class="rd-card rd-cad-card">
+            <div class="rd-media contain rd-cad-stage">
               <div class="cad-blueprint-grid" aria-hidden="true"></div>
-              <div class="cad-scan-beam" aria-hidden="true"></div>
               <img
                 src="WhatsApp Image 2026-12-15 at 13.58.38.jpeg"
                 alt="ULTINOX Fixed-Wing Isometric 3D CAD Digital Twin"
-                class="rd-cad-float"
                 loading="lazy"
               />
               <span class="cad-tag-chip tl">CG · LOCKED</span>
@@ -502,9 +452,8 @@
             </div>
           </article>
 
-          <article class="rd-card rd-field-card" data-scroll-card>
-            <div class="rd-media dark-bg rd-field-stage" data-mask-reveal="wipe">
-              <div class="field-radar-ring" aria-hidden="true"></div>
+          <article class="rd-card rd-field-card">
+            <div class="rd-media dark-bg rd-field-stage">
               <img
                 src="WhatsApp Image 2026-12-15 at 13.58.41 (1).jpeg"
                 alt="ULTINOX Hexacopter Live Field Demonstration and Inspection"
@@ -532,45 +481,17 @@
          ====================================================================== -->
     <section class="section" id="archive">
       <div class="container">
-        <div class="section-header" data-kinetic-reveal>
+        <div class="section-header">
           <div>
             <span class="section-tag">06 · Complete Visual Matrix</span>
             <h2 class="section-title">All Hardware, Flight &amp; Brand Assets</h2>
             <p class="section-desc">
-              Scroll to rotate &amp; tilt tiles in 3D space, switch to the 3D Orbital Ring, or click any frame for our interactive Holographic Popup.
+              Click any tile to inspect full-resolution imagery across our logos, airframes, DIY benches, and field operations.
             </p>
           </div>
-
-          <div class="archive-toolbar" role="group" aria-label="Visual Matrix Display Mode">
-            <button type="button" class="mode-switch-btn active" id="modeGridBtn" data-archive-mode="grid">
-              Scroll-Kinetic Grid
-            </button>
-            <button type="button" class="mode-switch-btn" id="modeOrbitBtn" data-archive-mode="orbit">
-              3D Orbital Ring
-            </button>
-            <button type="button" class="btn-pill-sm" id="launchTourBtn">
-              Launch Holo Popup Tour ↗
-            </button>
-          </div>
         </div>
 
-        <!-- Scroll-Kinetic 3D Grid -->
         <div class="archive-grid" id="archiveGrid"></div>
-
-        <!-- 3D Cylindrical Orbital Ring Stage (hidden until toggled) -->
-        <div class="orbit-stage-wrap" id="orbitStageWrap" hidden>
-          <div class="orbit-controls">
-            <button type="button" class="btn-pill-sm" id="orbitPrevBtn">← Rotate Left</button>
-            <button type="button" class="btn-pill-sm" id="orbitAutoBtn">Auto-Orbit: On</button>
-            <button type="button" class="btn-pill-sm" id="orbitNextBtn">Rotate Right →</button>
-          </div>
-          <div class="orbit-viewport" id="orbitViewport" aria-label="3D rotating image ring">
-            <div class="orbit-ring" id="orbitRing"></div>
-          </div>
-          <p class="orbit-hint">
-            Drag horizontally, scroll vertically, or click any orbiting card to open the 3D Holographic Popup.
-          </p>
-        </div>
       </div>
     </section>
 
@@ -752,20 +673,6 @@
       <div id="modalContent"></div>
     </div>
   </div>
-
-  <!-- Floating Scroll-Triggered Holo Spotlight Pop-up -->
-  <aside class="holo-spotlight-pop" id="holoSpotlightPop" aria-hidden="true">
-    <button type="button" class="holo-spot-close" id="holoSpotClose" aria-label="Dismiss spotlight">✕</button>
-    <span class="section-tag" style="margin-bottom:4px;">3D Visual Matrix Active</span>
-    <strong style="display:block;font-size:0.95rem;margin-bottom:6px;">Try the 3D Orbital Ring &amp; Holo Spin</strong>
-    <p style="margin:0 0 12px;font-size:0.8rem;color:var(--text-secondary);">
-      Tiles rotate dynamically as you scroll. Switch to the 3D Ring or launch the interactive popup inspector.
-    </p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" class="btn-card primary" id="spotOrbitBtn">Open 3D Ring</button>
-      <button type="button" class="btn-card" id="spotPopupBtn">Holo Popup</button>
-    </div>
-  </aside>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

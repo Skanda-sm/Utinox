@@ -246,12 +246,6 @@ textarea {
   border-radius: 50%;
   background: #6ee7b7;
   box-shadow: 0 0 10px #6ee7b7;
-  animation: pulseDot 2s infinite;
-}
-
-@keyframes pulseDot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.8); }
 }
 
 .topbar-nav {
@@ -889,25 +883,6 @@ body.ghibli-boost .ghibli-sky-img {
   overflow: hidden;
 }
 
-.flight-arc-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.flight-arc-path {
-  stroke-dashoffset: 680;
-  transition: stroke-dashoffset 140ms linear;
-}
-
-.flight-arc-node.pulse {
-  transform-origin: 555px 85px;
-  animation: radarRing 2.6s ease-out infinite;
-}
-
 .stage-pop-pill {
   position: absolute;
   top: 14px;
@@ -917,62 +892,19 @@ body.ghibli-boost .ghibli-sky-img {
   border-radius: 999px;
   border: 1px solid var(--border-bright);
   background: rgba(7, 14, 26, 0.82);
-  backdrop-filter: blur(8px);
   color: var(--brand-blue-ice);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   cursor: pointer;
-  transition: all var(--transition);
 }
 
 .stage-pop-pill:hover {
   background: var(--brand-blue);
   color: #fff;
-  transform: translateY(-2px);
-}
-
-/* Kinetic Scroll-Triggered Reveals & Mask Morphing */
-[data-kinetic-reveal] {
-  opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-[data-kinetic-reveal].in-view {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-[data-mask-reveal] {
-  will-change: clip-path, transform;
-}
-
-/* Fleet & Workshop Staggered 3D Entrance */
-.card-kinetic-in {
-  animation: cardMaterialize 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes cardMaterialize {
-  0% {
-    opacity: 0;
-    transform: perspective(1000px) rotateX(12deg) translateY(30px) scale(0.95);
-  }
-  100% {
-    opacity: 1;
-    transform: perspective(1000px) rotateX(0deg) translateY(0) scale(1);
-  }
 }
 
 .brand-identity-strip {
   cursor: pointer;
-  transition: transform var(--transition), box-shadow var(--transition);
-}
-
-.brand-identity-strip:hover {
-  transform: translateY(-3px) scale(1.015);
-  box-shadow: 0 16px 34px rgba(78, 122, 184, 0.28);
 }
 
 .ghibli-canvas-stage svg {
@@ -1074,14 +1006,10 @@ body.ghibli-boost .ghibli-sky-img {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transform-style: preserve-3d;
-  transition: transform 220ms ease, border-color var(--transition), box-shadow var(--transition);
-  will-change: transform;
 }
 
 .tilt-card:hover {
   border-color: var(--brand-blue-light);
-  box-shadow: 0 26px 56px rgba(4, 10, 22, 0.72), 0 0 28px rgba(78, 122, 184, 0.25);
 }
 
 .card-media {
@@ -1102,7 +1030,6 @@ body.ghibli-boost .ghibli-sky-img {
   width: 86%;
   height: 86%;
   object-fit: contain;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
   filter: drop-shadow(0 12px 22px rgba(10, 20, 40, 0.22));
 }
 
@@ -1111,10 +1038,6 @@ body.ghibli-boost .ghibli-sky-img {
   height: 100%;
   object-fit: cover;
   filter: none;
-}
-
-.tilt-card:hover .card-media img {
-  transform: scale(1.06) translateZ(18px);
 }
 
 .card-badge {
@@ -1241,12 +1164,10 @@ body.ghibli-boost .ghibli-sky-img {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: all var(--transition);
 }
 
 .workshop-card:hover {
   border-color: var(--brand-blue-light);
-  transform: translateY(-4px);
 }
 
 .workshop-media {
@@ -1260,11 +1181,6 @@ body.ghibli-boost .ghibli-sky-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 420ms ease;
-}
-
-.workshop-card:hover .workshop-media img {
-  transform: scale(1.05);
 }
 
 .seat-pill {
@@ -1311,40 +1227,6 @@ body.ghibli-boost .ghibli-sky-img {
   }
 }
 
-/* R&D Telemetry Pipeline Bridge */
-.rd-pipeline-bridge {
-  display: none;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 22px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  color: var(--brand-blue-light);
-}
-
-@media (min-width: 900px) {
-  .rd-pipeline-bridge {
-    display: flex;
-  }
-}
-
-.rd-bridge-track {
-  flex: 1;
-  height: 3px;
-  border-radius: 999px;
-  background: rgba(120, 162, 220, 0.18);
-  overflow: hidden;
-}
-
-.rd-bridge-fill {
-  height: 100%;
-  width: 20%;
-  background: linear-gradient(90deg, var(--brand-blue), var(--brand-blue-ice));
-  box-shadow: 0 0 12px var(--brand-blue-light);
-  transition: width 120ms linear;
-}
-
 .rd-card {
   border-radius: var(--radius-lg);
   background: linear-gradient(160deg, rgba(15, 29, 52, 0.86), rgba(8, 15, 29, 0.94));
@@ -1352,13 +1234,10 @@ body.ghibli-boost .ghibli-sky-img {
   overflow: hidden;
   display: grid;
   grid-template-columns: 1fr;
-  transform-style: preserve-3d;
-  transition: border-color var(--transition), box-shadow var(--transition), transform 180ms ease;
 }
 
 .rd-card:hover {
   border-color: var(--brand-blue-light);
-  box-shadow: 0 24px 54px rgba(4, 10, 22, 0.72), 0 0 28px rgba(78, 122, 184, 0.24);
 }
 
 .rd-cad-stage {
@@ -1373,35 +1252,6 @@ body.ghibli-boost .ghibli-sky-img {
     linear-gradient(to bottom, rgba(78, 122, 184, 0.14) 1px, transparent 1px);
   background-size: 24px 24px;
   pointer-events: none;
-}
-
-.cad-scan-beam {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, var(--brand-blue), #38bdf8, var(--brand-blue), transparent);
-  box-shadow: 0 0 18px rgba(78, 122, 184, 0.85);
-  animation: cadBeamSweep 3.4s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 3;
-}
-
-@keyframes cadBeamSweep {
-  0%, 100% { top: 8%; opacity: 0.25; }
-  50% { top: 88%; opacity: 0.95; }
-}
-
-.rd-cad-float {
-  position: relative;
-  z-index: 2;
-  animation: cadHoverFloat 4.6s ease-in-out infinite;
-  filter: drop-shadow(0 16px 24px rgba(78, 122, 184, 0.28));
-}
-
-@keyframes cadHoverFloat {
-  0%, 100% { transform: translateY(0px) rotate(-1.5deg) scale(1); }
-  50% { transform: translateY(-9px) rotate(1.5deg) scale(1.03); }
 }
 
 .cad-tag-chip {
@@ -1425,22 +1275,6 @@ body.ghibli-boost .ghibli-sky-img {
 
 .cad-tag-chip.tl { top: 12px; left: 12px; }
 .cad-tag-chip.br { bottom: 12px; right: 12px; }
-
-.field-radar-ring {
-  position: absolute;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  border: 2px solid rgba(120, 162, 220, 0.55);
-  pointer-events: none;
-  z-index: 3;
-  animation: radarRing 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-@keyframes radarRing {
-  0% { transform: scale(0.55); opacity: 0.9; }
-  100% { transform: scale(1.75); opacity: 0; }
-}
 
 @media (min-width: 620px) {
   .rd-card {
@@ -1501,57 +1335,22 @@ body.ghibli-boost .ghibli-sky-img {
 
 .archive-tile {
   position: relative;
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--border-hud);
   aspect-ratio: 4 / 3;
   background: #0d1a2e;
   cursor: pointer;
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
-  transition:
-    border-color var(--transition),
-    box-shadow var(--transition),
-    transform 120ms linear;
-}
-
-.archive-tile::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(120, 162, 220, 0.28) 48%,
-    rgba(255, 255, 255, 0.35) 50%,
-    rgba(120, 162, 220, 0.28) 52%,
-    transparent 80%
-  );
-  transform: translateX(-140%);
-  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
-.archive-tile:hover::before {
-  transform: translateX(140%);
 }
 
 .archive-tile:hover {
   border-color: var(--brand-blue-light);
-  box-shadow: 0 22px 46px rgba(4, 10, 22, 0.72), 0 0 24px rgba(78, 122, 184, 0.36);
-  z-index: 5;
 }
 
 .archive-tile img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.archive-tile:hover img {
-  transform: scale(1.08);
 }
 
 .archive-tile.contain {
@@ -1575,14 +1374,6 @@ body.ghibli-boost .ghibli-sky-img {
   font-family: var(--font-mono);
   font-size: 0.65rem;
   color: var(--brand-blue-ice);
-  opacity: 0;
-  transform: translateY(-6px) scale(0.9);
-  transition: all 240ms ease;
-}
-
-.archive-tile:hover .archive-pop-badge {
-  opacity: 1;
-  transform: translateY(0) scale(1);
 }
 
 .archive-caption {
@@ -1595,96 +1386,6 @@ body.ghibli-boost .ghibli-sky-img {
   font-weight: 600;
   color: #fff;
   text-align: left;
-}
-
-/* 3D Cylindrical Orbital Ring Stage */
-.orbit-stage-wrap {
-  padding: 16px 0 8px;
-}
-
-.orbit-controls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.orbit-viewport {
-  position: relative;
-  height: 360px;
-  perspective: 1400px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-hud);
-  background:
-    radial-gradient(circle at 50% 50%, rgba(78, 122, 184, 0.2), rgba(7, 14, 26, 0.92) 72%);
-  cursor: grab;
-  user-select: none;
-  touch-action: pan-y;
-}
-
-.orbit-viewport:active {
-  cursor: grabbing;
-}
-
-.orbit-ring {
-  position: relative;
-  width: 210px;
-  height: 155px;
-  transform-style: preserve-3d;
-  transition: transform 90ms linear;
-}
-
-.orbit-card {
-  position: absolute;
-  inset: 0;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid var(--border-bright);
-  background: #0d1a2e;
-  cursor: pointer;
-  backface-visibility: visible;
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
-  transition: border-color 220ms ease, box-shadow 220ms ease;
-}
-
-.orbit-card.contain {
-  background: #f5f8fd;
-}
-
-.orbit-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
-
-.orbit-card.contain img {
-  object-fit: contain;
-  padding: 10px;
-}
-
-.orbit-card:hover {
-  border-color: #ffffff;
-  box-shadow: 0 0 28px rgba(120, 162, 220, 0.65);
-}
-
-.orbit-hint {
-  text-align: center;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  margin: 12px 0 0;
-}
-
-/* Scroll-reactive media enhancement across workshops & R&D */
-.workshop-media img,
-.rd-media img,
-.ghibli-canvas-stage img {
-  will-change: transform;
 }
 
 /* ==========================================================================
@@ -1811,20 +1512,8 @@ body.ghibli-boost .ghibli-sky-img {
   background: linear-gradient(165deg, #101f39 0%, #08101f 100%);
   border: 1px solid var(--border-bright);
   padding: 26px;
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 40px rgba(78, 122, 184, 0.22);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
   position: relative;
-  animation: holoPopIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes holoPopIn {
-  0% {
-    opacity: 0;
-    transform: perspective(900px) scale(0.9) rotateX(8deg) translateY(18px);
-  }
-  100% {
-    opacity: 1;
-    transform: perspective(900px) scale(1) rotateX(0deg) translateY(0);
-  }
 }
 
 /* Interactive Holographic Popup Stage */
@@ -1852,26 +1541,12 @@ body.ghibli-boost .ghibli-sky-img {
   display: flex;
   align-items: center;
   justify-content: center;
-  perspective: 1100px;
-  cursor: grab;
 }
 
 .holo-stage-img {
   max-height: 92%;
   max-width: 92%;
   object-fit: contain;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-  filter: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.4));
-}
-
-.holo-stage.spinning .holo-stage-img {
-  animation: holoFloatSpin 6.5s linear infinite;
-}
-
-@keyframes holoFloatSpin {
-  0% { transform: rotateY(0deg) rotateX(4deg) scale(0.95); }
-  50% { transform: rotateY(180deg) rotateX(-4deg) scale(1.02); }
-  100% { transform: rotateY(360deg) rotateX(4deg) scale(0.95); }
 }
 
 .holo-nav-btn {
@@ -1887,12 +1562,10 @@ body.ghibli-boost .ghibli-sky-img {
   color: #fff;
   cursor: pointer;
   font-size: 1.1rem;
-  transition: all var(--transition);
 }
 
 .holo-nav-btn:hover {
   background: var(--brand-blue);
-  transform: translateY(-50%) scale(1.08);
 }
 
 .holo-nav-btn.prev { left: 12px; }
@@ -2033,103 +1706,9 @@ body.ghibli-boost .ghibli-sky-img {
 }
 
 /* ==========================================================================
-   ELEMENTIC COSMOS, CURSOR AURA, MARQUEE & ANIMATED PILLARS
+   STATIC ELEMENTIC SPECTRUM, CAPABILITY RIBBON & 4-PILLAR CARDS
+   (No post-intro animations on landing page)
    ========================================================================== */
-.cursor-aura {
-  position: fixed;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 1;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(
-    circle,
-    rgba(0, 229, 255, 0.14) 0%,
-    rgba(139, 92, 246, 0.08) 42%,
-    transparent 70%
-  );
-  mix-blend-mode: screen;
-  transition: opacity 300ms ease;
-}
-
-.elementic-cosmos {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.aurora-orb {
-  position: absolute;
-  border-radius: 44% 56% 62% 38% / 48% 40% 60% 52%;
-  filter: blur(68px);
-  opacity: 0.34;
-  animation: morphBlob 16s ease-in-out infinite alternate;
-}
-
-.aurora-orb.orb-1 {
-  width: 440px;
-  height: 440px;
-  top: -80px;
-  left: -90px;
-  background: radial-gradient(circle, var(--brand-blue-light), var(--brand-violet));
-}
-
-.aurora-orb.orb-2 {
-  width: 520px;
-  height: 520px;
-  top: 42%;
-  right: -140px;
-  background: radial-gradient(circle, var(--brand-violet), var(--brand-blue));
-  animation-delay: -5s;
-}
-
-.aurora-orb.orb-3 {
-  width: 380px;
-  height: 380px;
-  bottom: -90px;
-  left: 28%;
-  background: radial-gradient(circle, var(--brand-mint), var(--brand-blue-light));
-  animation-delay: -10s;
-}
-
-@keyframes morphBlob {
-  0% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
-    border-radius: 44% 56% 62% 38% / 48% 40% 60% 52%;
-  }
-  50% {
-    transform: translate(45px, -35px) rotate(110deg) scale(1.12);
-    border-radius: 62% 38% 42% 58% / 36% 58% 42% 64%;
-  }
-  100% {
-    transform: translate(-30px, 40px) rotate(220deg) scale(0.95);
-    border-radius: 40% 60% 54% 46% / 55% 44% 56% 45%;
-  }
-}
-
-.geo-shard {
-  position: absolute;
-  width: 110px;
-  height: 110px;
-  color: var(--brand-blue-light);
-  opacity: 0.16;
-  animation: floatShard 18s linear infinite;
-}
-
-.geo-shard.shard-1 { top: 24%; left: 6%; }
-.geo-shard.shard-2 { top: 62%; right: 7%; color: var(--brand-violet); animation-duration: 22s; animation-direction: reverse; }
-.geo-shard.shard-3 { top: 82%; left: 14%; color: var(--brand-mint); animation-duration: 26s; }
-
-@keyframes floatShard {
-  0% { transform: translateY(0px) rotate(0deg) scale(1); }
-  50% { transform: translateY(-28px) rotate(180deg) scale(1.14); }
-  100% { transform: translateY(0px) rotate(360deg) scale(1); }
-}
-
-/* Spectrum Switcher Pill */
 .spectrum-btn {
   border-color: var(--border-bright);
   background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(139, 92, 246, 0.18));
@@ -2140,122 +1719,47 @@ body.ghibli-boost .ghibli-sky-img {
   height: 10px;
   border-radius: 50%;
   background: conic-gradient(var(--brand-blue-light), var(--brand-violet), var(--brand-mint), var(--brand-blue-light));
-  animation: spinSlow 4s linear infinite;
 }
 
-@keyframes spinSlow {
-  to { transform: rotate(360deg); }
-}
-
-/* Animated Conic-Gradient Holographic Rims */
-.hero-hud-card,
-.ghibli-panorama-card,
-.rd-card {
-  position: relative;
-}
-
-.hero-hud-card::before,
-.ghibli-panorama-card::before,
-.rd-card::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--holo-angle),
-    var(--brand-blue-light),
-    var(--brand-violet),
-    var(--brand-mint),
-    var(--brand-blue),
-    var(--brand-blue-light)
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  opacity: 0.72;
-  animation: holoBorderSpin 7s linear infinite;
-  z-index: 3;
-}
-
-@keyframes holoBorderSpin {
-  to { --holo-angle: 360deg; }
-}
-
-/* Shimmering Primary Buttons */
 .btn-primary,
 .btn-card.primary {
-  position: relative;
-  overflow: hidden;
   background: linear-gradient(135deg, var(--brand-blue) 0%, var(--brand-violet) 100%);
   border-color: var(--brand-blue-light);
 }
 
-.btn-primary::after,
-.btn-card.primary::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -120%;
-  width: 65%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
-  transform: skewX(-20deg);
-  animation: btnShimmer 4.5s ease-in-out infinite;
-}
-
-@keyframes btnShimmer {
-  0%, 60% { left: -120%; }
-  100% { left: 160%; }
-}
-
-/* Elementic Marquee Ribbon */
-.elementic-marquee-wrap {
+.capability-ribbon {
   position: relative;
   z-index: 3;
-  overflow: hidden;
   border-top: 1px solid var(--border-hud);
   border-bottom: 1px solid var(--border-hud);
   background: linear-gradient(90deg, rgba(0, 229, 255, 0.08), rgba(139, 92, 246, 0.12), rgba(52, 211, 153, 0.08));
-  backdrop-filter: blur(12px);
   padding: 14px 0;
 }
 
-.elementic-marquee-track {
+.capability-ribbon-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 28px;
-  width: max-content;
+  justify-content: center;
+  gap: 14px 20px;
   font-family: var(--font-display);
-  font-size: 0.88rem;
-  letter-spacing: 0.14em;
+  font-size: 0.84rem;
+  letter-spacing: 0.12em;
   color: var(--brand-blue-ice);
-  animation: marqueeSlide 24s linear infinite;
+  text-align: center;
 }
 
-.elementic-marquee-wrap:hover .elementic-marquee-track {
-  animation-play-state: paused;
-}
-
-.elementic-marquee-track .sep {
+.capability-ribbon-inner .sep {
   color: var(--brand-blue-light);
-  font-size: 1rem;
 }
 
-@keyframes marqueeSlide {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-/* 4-Pillar Elementic Cards */
 .elementic-pillars-sec {
   padding: 58px 0 26px;
 }
 
 .elementic-pillars {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 18px;
 }
 
@@ -2265,14 +1769,10 @@ body.ghibli-boost .ghibli-sky-img {
   border-radius: var(--radius-md);
   background: linear-gradient(160deg, rgba(16, 28, 56, 0.82), rgba(6, 11, 24, 0.92));
   border: 1px solid var(--border-hud);
-  overflow: hidden;
-  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
 }
 
 .pillar-card:hover {
-  transform: translateY(-8px) scale(1.02);
   border-color: var(--brand-blue-light);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6), 0 0 28px rgba(0, 229, 255, 0.22);
 }
 
 .pillar-card h3 {
@@ -2302,36 +1802,15 @@ body.ghibli-boost .ghibli-sky-img {
 .pillar-icon svg {
   width: 100%;
   height: 100%;
-  animation: iconPulseFloat 5s ease-in-out infinite;
 }
 
-.pillar-icon.aero { color: var(--brand-blue-light); box-shadow: 0 0 22px rgba(0, 229, 255, 0.22); }
-.pillar-icon.plasma { color: var(--brand-violet); box-shadow: 0 0 22px rgba(139, 92, 246, 0.25); }
-.pillar-icon.solar { color: var(--brand-amber); box-shadow: 0 0 22px rgba(255, 123, 41, 0.25); }
-.pillar-icon.emerald { color: var(--brand-mint); box-shadow: 0 0 22px rgba(52, 211, 153, 0.25); }
-
-@keyframes iconPulseFloat {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-4px) rotate(8deg); }
-}
-
-body.eco-mode .cursor-aura,
-body.eco-mode .aurora-orb,
-body.eco-mode .geo-shard {
-  display: none;
-}
-
-body.eco-mode .elementic-marquee-track,
-body.eco-mode .hero-hud-card::before,
-body.eco-mode .ghibli-panorama-card::before,
-body.eco-mode .rd-card::before,
-body.eco-mode .btn-primary::after,
-body.eco-mode .pillar-icon svg {
-  animation: none;
-}
+.pillar-icon.aero { color: var(--brand-blue-light); }
+.pillar-icon.plasma { color: var(--brand-violet); }
+.pillar-icon.solar { color: var(--brand-amber); }
+.pillar-icon.emerald { color: var(--brand-mint); }
 
 /* ==========================================================================
-   OPENING 3-AIRCRAFT FLY-BY + PLAIN WINDOW PORTAL INTRO
+   OPTIMIZED OPENING 3-AIRCRAFT FLY-BY + PLAIN WINDOW PORTAL INTRO
    ========================================================================== */
 .flight-intro-overlay {
   position: fixed;
@@ -2342,6 +1821,14 @@ body.eco-mode .pillar-icon svg {
   justify-content: center;
   overflow: hidden;
   pointer-events: auto;
+  opacity: 1;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.flight-intro-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .flight-intro-overlay.done {
@@ -2356,24 +1843,8 @@ body.eco-mode .pillar-icon svg {
     radial-gradient(950px 560px at 72% 24%, rgba(255, 224, 168, 0.24), transparent 62%),
     radial-gradient(860px 520px at 30% 60%, rgba(78, 122, 184, 0.34), transparent 65%),
     linear-gradient(180deg, #0b1c3c 0%, #1d4479 48%, #071022 100%);
-  transition: opacity 550ms ease;
-}
-
-.intro-sky-backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(180px 70px at 18% 26%, rgba(255, 255, 255, 0.16), transparent 70%),
-    radial-gradient(260px 95px at 64% 68%, rgba(255, 255, 255, 0.14), transparent 72%),
-    radial-gradient(220px 80px at 84% 20%, rgba(255, 246, 224, 0.16), transparent 70%);
-  animation: cloudDrift 6s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-
-@keyframes cloudDrift {
-  0% { transform: translateX(0px) scale(1); }
-  100% { transform: translateX(-60px) scale(1.04); }
+  transition: opacity 420ms ease;
+  will-change: opacity;
 }
 
 .flight-intro-overlay.window-phase .intro-sky-backdrop {
@@ -2435,40 +1906,40 @@ body.eco-mode .pillar-icon svg {
 }
 
 .flight-intro-overlay.playing .craft-1 {
-  animation: flyLeftToRight 2.15s cubic-bezier(0.22, 0.61, 0.36, 1) 0.05s both;
+  animation: flyLeftToRight 2.05s cubic-bezier(0.22, 0.61, 0.36, 1) 0.04s both;
 }
 
 .flight-intro-overlay.playing .craft-2 {
-  animation: flyLeftToRight 2.15s cubic-bezier(0.22, 0.61, 0.36, 1) 0.36s both;
+  animation: flyLeftToRight 2.05s cubic-bezier(0.22, 0.61, 0.36, 1) 0.32s both;
 }
 
 .flight-intro-overlay.playing .craft-3 {
-  animation: flyLeftToRight 2.15s cubic-bezier(0.22, 0.61, 0.36, 1) 0.68s both;
+  animation: flyLeftToRight 2.05s cubic-bezier(0.22, 0.61, 0.36, 1) 0.62s both;
 }
 
 @keyframes flyLeftToRight {
   0% {
     opacity: 0;
-    transform: translate3d(-55vw, 18px, 0) rotate(-4deg) scale(0.84);
+    transform: translate3d(-55vw, 16px, 0) rotate(-3.5deg) scale(0.86);
   }
   15% {
     opacity: 1;
   }
   50% {
     opacity: 1;
-    transform: translate3d(30vw, -8px, 0) rotate(1deg) scale(1.03);
+    transform: translate3d(30vw, -6px, 0) rotate(1deg) scale(1.02);
   }
   86% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translate3d(115vw, -20px, 0) rotate(4deg) scale(1.06);
+    transform: translate3d(115vw, -18px, 0) rotate(3.5deg) scale(1.04);
   }
 }
 
 .flyby-trail {
-  width: min(260px, 26vw);
+  width: min(240px, 24vw);
   height: 4px;
   border-radius: 999px;
   background: linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.55) 45%, var(--brand-blue-light) 100%);
@@ -2476,29 +1947,26 @@ body.eco-mode .pillar-icon svg {
 }
 
 .flyby-pod {
-  width: clamp(200px, 26vw, 340px);
+  width: clamp(190px, 25vw, 330px);
   height: auto;
-  background: transparent;
-  border: none;
-  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   will-change: transform;
-  animation: ghibliCraftBob 1.3s ease-in-out infinite alternate;
+  animation: ghibliCraftBob 1.2s ease-in-out infinite alternate;
 }
 
 .flyby-pod img {
   width: 100%;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.52)) drop-shadow(0 0 14px rgba(0, 229, 255, 0.25));
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.52));
 }
 
 @keyframes ghibliCraftBob {
-  0% { transform: translate3d(0, -6px, 0) rotate(-1.8deg); }
-  100% { transform: translate3d(0, 6px, 0) rotate(1.8deg); }
+  0% { transform: translate3d(0, -5px, 0) rotate(-1.5deg); }
+  100% { transform: translate3d(0, 5px, 0) rotate(1.5deg); }
 }
 
 .flyby-label {
@@ -2510,57 +1978,24 @@ body.eco-mode .pillar-icon svg {
   font-size: 0.72rem;
   color: var(--brand-blue-ice);
   white-space: nowrap;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-/* GPU-Composited Cutout Shade + Plain Window Portal */
-.intro-window-shade {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  background: #040713;
-  opacity: 0;
-  pointer-events: none;
-  clip-path: polygon(
-    evenodd,
-    0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%,
-    8% 14%, 8% 86%, 92% 86%, 92% 14%, 8% 14%
-  );
-  transition:
-    opacity 320ms ease,
-    clip-path 680ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: clip-path, opacity;
-}
-
-.flight-intro-overlay.window-phase .intro-window-shade {
-  opacity: 1;
-}
-
-.flight-intro-overlay.expand-full .intro-window-shade {
-  opacity: 0;
-  clip-path: polygon(
-    evenodd,
-    0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%,
-    0% 0%, 0% 100%, 100% 100%, 100% 0%, 0% 0%
-  );
-}
-
+/* Single Seam-Free Plain Window Portal (outline hugs exact box on any viewport) */
 .intro-plain-window {
   position: relative;
   z-index: 4;
-  width: min(920px, 84vw);
-  height: min(560px, 72vh);
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
+  width: min(880px, 86vw);
+  height: min(540px, 68vh);
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  outline: 100vmax solid #040713;
   overflow: hidden;
   opacity: 0;
-  transform: translate3d(0, 0, 0) scale(0.86);
+  transform: translate3d(0, 0, 0) scale(0.9);
   will-change: transform, opacity;
   transition:
-    opacity 440ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 680ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 420ms ease;
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .flight-intro-overlay.window-phase .intro-plain-window {
@@ -2569,9 +2004,7 @@ body.eco-mode .pillar-icon svg {
 }
 
 .flight-intro-overlay.expand-full .intro-plain-window {
-  opacity: 0;
-  transform: translate3d(0, 0, 0) scale(1.18);
-  border-color: transparent;
+  transform: translate3d(0, 0, 0) scale(1.26);
 }
 
 .plain-window-chrome {
@@ -2579,7 +2012,7 @@ body.eco-mode .pillar-icon svg {
   top: 0;
   left: 0;
   right: 0;
-  height: 36px;
+  height: 34px;
   z-index: 3;
   background: rgba(236, 241, 248, 0.96);
   border-bottom: 1px solid rgba(115, 117, 116, 0.22);
@@ -2587,7 +2020,7 @@ body.eco-mode .pillar-icon svg {
   align-items: center;
   gap: 12px;
   padding: 0 14px;
-  transition: opacity 320ms ease;
+  transition: opacity 280ms ease;
 }
 
 .flight-intro-overlay.expand-full .plain-window-chrome {
@@ -2618,7 +2051,7 @@ body.eco-mode .pillar-icon svg {
   inset: 0;
   z-index: 2;
   background: #f5f7fb;
-  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
 }
 
@@ -2639,7 +2072,6 @@ body.eco-mode .pillar-icon svg {
   font-family: var(--font-mono);
   font-size: 0.76rem;
   cursor: pointer;
-  transition: all var(--transition);
 }
 
 .intro-skip-btn:hover {
@@ -2650,17 +2082,7 @@ body.eco-mode .pillar-icon svg {
 /* ==========================================================================
    MOBILE & TOUCH RESPONSIVE OPTIMIZATIONS
    ========================================================================== */
-@media (hover: none), (pointer: coarse) {
-  .cursor-aura {
-    display: none !important;
-  }
-}
-
 @media (max-width: 768px) {
-  .aurora-orb {
-    filter: blur(42px);
-    opacity: 0.22;
-  }
   .section {
     padding: 62px 0;
   }
@@ -2692,7 +2114,7 @@ body.eco-mode .pillar-icon svg {
     width: 86px;
   }
   .flyby-pod {
-    width: clamp(165px, 50vw, 230px);
+    width: clamp(160px, 48vw, 225px);
   }
   .flyby-label {
     font-size: 0.64rem;
@@ -2715,25 +2137,11 @@ body.eco-mode .pillar-icon svg {
   .intro-plain-window {
     width: 90vw;
     height: 62vh;
-    border-radius: 16px;
-  }
-  .intro-window-shade {
-    clip-path: polygon(
-      evenodd,
-      0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%,
-      5% 19%, 5% 81%, 95% 81%, 95% 19%, 5% 19%
-    );
+    border-radius: 14px;
   }
   .archive-grid {
     grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
     gap: 12px;
-  }
-  .orbit-viewport {
-    height: 290px;
-  }
-  .orbit-ring {
-    width: 150px;
-    height: 112px;
   }
   .holo-nav-btn {
     width: 34px;
@@ -2742,12 +2150,6 @@ body.eco-mode .pillar-icon svg {
   }
   .holo-stage {
     height: min(44vh, 320px);
-  }
-  .holo-spotlight-pop {
-    left: 12px;
-    right: 12px;
-    bottom: 14px;
-    width: auto;
   }
 }
 
