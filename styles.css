@@ -1813,6 +1813,8 @@ body.ghibli-boost .ghibli-sky-img {
    OPTIMIZED OPENING 3-AIRCRAFT FLY-BY + PLAIN WINDOW PORTAL INTRO
    ========================================================================== */
 .flight-intro-overlay {
+  --win-w: min(880px, 86vw);
+  --win-h: min(540px, 68vh);
   position: fixed;
   inset: 0;
   z-index: 300;
@@ -1824,6 +1826,15 @@ body.ghibli-boost .ghibli-sky-img {
   opacity: 1;
   transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
+}
+
+body.intro-active .topbar,
+body.intro-active .hero-hud-card,
+body.intro-active .metric-chip,
+body.intro-active .eyebrow,
+body.intro-active .btn-ghost {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .flight-intro-overlay.fade-out {
@@ -1961,7 +1972,6 @@ body.ghibli-boost .ghibli-sky-img {
   width: 100%;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.52));
 }
 
 @keyframes ghibliCraftBob {
@@ -1980,22 +1990,70 @@ body.ghibli-boost .ghibli-sky-img {
   white-space: nowrap;
 }
 
-/* Single Seam-Free Plain Window Portal (outline hugs exact box on any viewport) */
+/* 4 GPU-Only Edge Curtains + Plain Window Portal (Zero 100vmax outline stutter) */
+.intro-shade {
+  position: absolute;
+  z-index: 3;
+  background: #040713;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-shade.top {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc((100vh - var(--win-h)) / 2 + 2px);
+}
+
+.intro-shade.bottom {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc((100vh - var(--win-h)) / 2 + 2px);
+}
+
+.intro-shade.left {
+  top: calc((100vh - var(--win-h)) / 2);
+  bottom: calc((100vh - var(--win-h)) / 2);
+  left: 0;
+  width: calc((100vw - var(--win-w)) / 2 + 2px);
+}
+
+.intro-shade.right {
+  top: calc((100vh - var(--win-h)) / 2);
+  bottom: calc((100vh - var(--win-h)) / 2);
+  right: 0;
+  width: calc((100vw - var(--win-w)) / 2 + 2px);
+}
+
+.flight-intro-overlay.window-phase .intro-shade {
+  opacity: 1;
+}
+
+.flight-intro-overlay.expand-full .intro-shade.top { transform: translate3d(0, -102%, 0); opacity: 0; }
+.flight-intro-overlay.expand-full .intro-shade.bottom { transform: translate3d(0, 102%, 0); opacity: 0; }
+.flight-intro-overlay.expand-full .intro-shade.left { transform: translate3d(-102%, 0, 0); opacity: 0; }
+.flight-intro-overlay.expand-full .intro-shade.right { transform: translate3d(102%, 0, 0); opacity: 0; }
+
 .intro-plain-window {
   position: relative;
   z-index: 4;
-  width: min(880px, 86vw);
-  height: min(540px, 68vh);
+  width: var(--win-w);
+  height: var(--win-h);
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.34);
-  outline: 100vmax solid #040713;
   overflow: hidden;
   opacity: 0;
-  transform: translate3d(0, 0, 0) scale(0.9);
+  transform: translate3d(0, 14px, 0) scale(0.95);
   will-change: transform, opacity;
   transition:
     opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .flight-intro-overlay.window-phase .intro-plain-window {
@@ -2004,7 +2062,8 @@ body.ghibli-boost .ghibli-sky-img {
 }
 
 .flight-intro-overlay.expand-full .intro-plain-window {
-  transform: translate3d(0, 0, 0) scale(1.26);
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(1.14);
 }
 
 .plain-window-chrome {
@@ -2134,9 +2193,11 @@ body.ghibli-boost .ghibli-sky-img {
     padding: 7px 13px;
     font-size: 0.7rem;
   }
+  .flight-intro-overlay {
+    --win-w: 90vw;
+    --win-h: 62vh;
+  }
   .intro-plain-window {
-    width: 90vw;
-    height: 62vh;
     border-radius: 14px;
   }
   .archive-grid {

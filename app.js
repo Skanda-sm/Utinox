@@ -280,14 +280,23 @@
 
     let w = 0;
     let h = 0;
-    const yaw = 0.45;
-    const pitch = 0.36;
+    let yaw = 0.45;
+    let pitch = 0.36;
+    let targetYaw = 0.45;
+    let targetPitch = 0.36;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let time = 0;
+    let rafId = null;
+    let heroActive = false;
 
-    const particles = Array.from({ length: 40 }, (_, i) => ({
+    const particles = Array.from({ length: 52 }, (_, i) => ({
       x: ((i * 73) % 100) / 100 * 4.4 - 2.2,
       y: ((i * 41) % 100) / 100 * 2.4 - 1.2,
       z: ((i * 29) % 100) / 100 * 4.4 - 2.2,
-      size: 1 + (i % 3) * 0.7
+      size: 1 + (i % 3) * 0.8,
+      speed: 0.002 + (i % 5) * 0.0008
     }));
 
     function resize() {
@@ -297,8 +306,32 @@
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawStaticFrame();
+      if (!heroActive || state.ecoMode) renderFrame(true);
     }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', () => {
+      dragging = false;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (state.ecoMode || !heroActive || e.pointerType === 'touch') return;
+      if (dragging) {
+        targetYaw += (e.clientX - lastX) * 0.007;
+        targetPitch = Math.max(-0.5, Math.min(0.9, targetPitch + (e.clientY - lastY) * 0.006));
+        lastX = e.clientX;
+        lastY = e.clientY;
+      } else {
+        const nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 0.32;
+        const ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 0.2;
+        targetYaw += (nx - (targetYaw % 0.6)) * 0.012;
+        targetPitch = 0.34 + ny;
+      }
+    });
 
     function project(x, y, z) {
       const cy = Math.cos(yaw);
@@ -456,9 +489,17 @@
       }
     }
 
-    function drawStaticFrame() {
+    function renderFrame(singleShot = false) {
       if (!w || !h) return;
       ctx.clearRect(0, 0, w, h);
+
+      if (!singleShot && !dragging && !state.ecoMode) {
+        targetYaw += 0.0038;
+      }
+      yaw += (targetYaw - yaw) * 0.08;
+      pitch += (targetPitch - pitch) * 0.08;
+      if (!singleShot && !state.ecoMode) time += 0.016;
+
       const palette = getThemeColors();
 
       // 3D Floor Horizon Grid
@@ -474,8 +515,8 @@
         const rad = ring === 0 ? 1.75 : 2.15;
         const segs = 40;
         for (let i = 0; i < segs; i++) {
-          const a1 = (i / segs) * Math.PI * 2;
-          const a2 = ((i + 0.65) / segs) * Math.PI * 2;
+          const a1 = (i / segs) * Math.PI * 2 + time * (ring === 0 ? 0.2 : -0.15);
+          const a2 = ((i + 0.65) / segs) * Math.PI * 2 + time * (ring === 0 ? 0.2 : -0.15);
           const yOff = ring === 0 ? 0.28 : -0.34;
           drawLine3D(
             [Math.cos(a1) * rad, yOff, Math.sin(a1) * rad],
@@ -486,8 +527,12 @@
         }
       }
 
-      // Static Particles
+      // Volumetric Particles
       particles.forEach((pt) => {
+        if (!singleShot && !state.ecoMode) {
+          pt.y -= pt.speed;
+          if (pt.y < -1.3) pt.y = 1.2;
+        }
         const p = project(pt.x, pt.y, pt.z);
         if (!p) return;
         ctx.fillStyle = palette.particle;
@@ -496,13 +541,27 @@
         ctx.fill();
       });
 
-      // Active Static 3D Drone Geometry
-      drawDroneGeometry(state.vehicleMode, 0, palette);
+      // Active 3D Drone Geometry
+      drawDroneGeometry(state.vehicleMode, time, palette);
+
+      if (!singleShot && heroActive && !state.ecoMode) {
+        rafId = requestAnimationFrame(() => renderFrame(false));
+      }
     }
 
     resize();
     window.addEventListener('resize', resize, { passive: true });
-    window.__redrawHero3D = drawStaticFrame;
+
+    window.__startHero3D = function () {
+      heroActive = true;
+      cancelAnimationFrame(rafId);
+      renderFrame(state.ecoMode);
+    };
+
+    window.__redrawHero3D = function () {
+      cancelAnimationFrame(rafId);
+      renderFrame(!heroActive || state.ecoMode);
+    };
   }
 
   /* ========================================================================
@@ -535,7 +594,7 @@
       modeButtons.forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.product === prodId);
       });
-      if (window.__redrawHero3D) window.__redrawHero3D();
+      if (state.ecoMode && window.__redrawHero3D) window.__redrawHero3D();
     }
 
     modeButtons.forEach((btn) => {
@@ -544,7 +603,23 @@
 
     selectHeroProduct(featuredIds[0]);
 
+    const ecoBtn = document.getElementById('ecoModeBtn');
     const ghibliBtn = document.getElementById('ghibliBoostBtn');
+
+    if (ecoBtn) {
+      if (state.ecoMode) {
+        document.body.classList.add('eco-mode');
+        ecoBtn.textContent = '3D Mode: Eco';
+      }
+      ecoBtn.addEventListener('click', () => {
+        state.ecoMode = !state.ecoMode;
+        document.body.classList.toggle('eco-mode', state.ecoMode);
+        ecoBtn.textContent = state.ecoMode ? '3D Mode: Eco' : '3D Mode: Full';
+        if (window.__redrawHero3D) window.__redrawHero3D();
+        showToast(state.ecoMode ? 'Hero 3D set to Eco static mode.' : 'Hero 3D animation active.');
+      });
+    }
+
     if (ghibliBtn) {
       ghibliBtn.addEventListener('click', () => {
         state.ghibliBoost = !state.ghibliBoost;
@@ -993,8 +1068,10 @@
 
     function finishIntro() {
       clearTimers();
+      document.body.classList.remove('intro-active');
       overlay.classList.remove('playing', 'window-phase', 'reveal-inside', 'expand-full', 'fade-out');
       overlay.classList.add('done');
+      if (window.__startHero3D) window.__startHero3D();
     }
 
     function startIntro() {
@@ -1003,14 +1080,29 @@
         finishIntro();
         return;
       }
+      document.body.classList.add('intro-active');
       overlay.classList.remove('done', 'playing', 'window-phase', 'reveal-inside', 'expand-full', 'fade-out');
-      void overlay.offsetWidth;
-      overlay.classList.add('playing');
 
-      timers.push(setTimeout(() => overlay.classList.add('window-phase'), 2000));
-      timers.push(setTimeout(() => overlay.classList.add('reveal-inside'), 2500));
-      timers.push(setTimeout(() => overlay.classList.add('expand-full', 'fade-out'), 3050));
-      timers.push(setTimeout(() => finishIntro(), 3520));
+      // Double-rAF guarantees initial paint settles before GPU fly-by & window transitions start
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          overlay.classList.add('playing');
+          timers.push(setTimeout(() => overlay.classList.add('window-phase'), 1950));
+          timers.push(
+            setTimeout(() => {
+              overlay.classList.add('reveal-inside');
+              if (window.__startHero3D) window.__startHero3D();
+            }, 2480)
+          );
+          timers.push(
+            setTimeout(() => {
+              document.body.classList.remove('intro-active');
+              overlay.classList.add('expand-full', 'fade-out');
+            }, 3050)
+          );
+          timers.push(setTimeout(() => finishIntro(), 3550));
+        });
+      });
     }
 
     if (skipBtn) skipBtn.addEventListener('click', finishIntro);

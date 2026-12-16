@@ -60,7 +60,11 @@
       </div>
     </div>
 
-    <!-- Plain Window that appears after fly-by, then opens into the current page -->
+    <!-- 4 lightweight GPU edge curtains + Plain Window that opens smoothly -->
+    <div class="intro-shade top" aria-hidden="true"></div>
+    <div class="intro-shade bottom" aria-hidden="true"></div>
+    <div class="intro-shade left" aria-hidden="true"></div>
+    <div class="intro-shade right" aria-hidden="true"></div>
     <div class="intro-plain-window" id="introPlainWindow">
       <div class="plain-window-chrome" id="plainWindowChrome">
         <span class="win-dots"><i></i><i></i><i></i></span>
@@ -183,7 +187,7 @@
         <div class="hero-copy">
           <span class="eyebrow">
             <span class="pulse-dot" aria-hidden="true"></span>
-            Aerospace Engineering · Agricultural, FPV &amp; Flight Academy
+            Aerospace Engineering · Drag Canvas to Orbit 3D Airframe
           </span>
           <h1 class="hero-title">
             Next-Gen <span class="accent">3D Aerial</span> Mobility &amp; Flight Systems
@@ -256,7 +260,7 @@
           </div>
 
           <div class="hud-controls-row">
-            <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);">3D Wireframe Backdrop</span>
+            <button type="button" class="btn-pill-sm" id="ecoModeBtn">3D Mode: Full</button>
             <button type="button" class="btn-pill-sm" id="ghibliBoostBtn">Sky: Stealth</button>
           </div>
         </aside>
