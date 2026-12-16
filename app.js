@@ -189,7 +189,10 @@
     { src: 'WhatsApp Image 2026-12-15 at 13.58.38.jpeg', title: 'Fixed-Wing Isometric CAD Twin', tag: 'R&D CAD Twin', contain: true, dark: false },
     { src: 'WhatsApp Image 2026-12-15 at 13.58.39.jpeg', title: 'FPV Goggle Field Flight Ops', tag: 'Flight Academy', contain: false, dark: true },
     { src: 'WhatsApp Image 2026-12-15 at 13.58.37 (2).jpeg', title: 'Pilot Training Field Cohort', tag: 'Flight Academy', contain: false, dark: true },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.41 (1).jpeg', title: 'Hexa-Heavy Enterprise Field R&D', tag: 'Enterprise R&D', contain: false, dark: true }
+    { src: 'WhatsApp Image 2026-12-15 at 13.58.41 (1).jpeg', title: 'Hexa-Heavy Enterprise Field R&D', tag: 'Enterprise R&D', contain: false, dark: true },
+    { src: 'assets/ghibli-craft-cad.jpg', title: 'Ghibli Fixed-Wing Prototype (Intro Art)', tag: 'Ghibli Sky Art', contain: false, dark: true },
+    { src: 'assets/ghibli-craft-trainer.jpg', title: 'Ghibli AeroTrainer Mk-I (Intro Art)', tag: 'Ghibli Sky Art', contain: false, dark: true },
+    { src: 'assets/ghibli-craft-fpv.jpg', title: 'Ghibli Freestyle Pro HD FPV (Intro Art)', tag: 'Ghibli Sky Art', contain: false, dark: true }
   ];
 
   const state = {
