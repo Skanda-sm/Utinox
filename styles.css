@@ -2328,6 +2328,280 @@ body.eco-mode .pillar-icon svg {
   animation: none;
 }
 
+/* ==========================================================================
+   OPENING 3-AIRCRAFT FLY-BY + PLAIN WINDOW PORTAL INTRO
+   ========================================================================== */
+.flight-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.flight-intro-overlay.done {
+  display: none;
+  pointer-events: none;
+}
+
+.intro-sky-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(900px 520px at 50% 48%, rgba(0, 229, 255, 0.16), transparent 65%),
+    radial-gradient(760px 460px at 78% 28%, rgba(139, 92, 246, 0.2), transparent 60%),
+    linear-gradient(135deg, #030611 0%, #0a142b 55%, #040713 100%);
+  transition: opacity 550ms ease;
+}
+
+.flight-intro-overlay.window-phase .intro-sky-backdrop {
+  opacity: 0;
+}
+
+.intro-speed-lines {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 44px,
+    rgba(0, 229, 255, 0.08) 45px,
+    transparent 46px
+  );
+  opacity: 0.55;
+  animation: speedStreak 0.9s linear infinite;
+}
+
+@keyframes speedStreak {
+  0% { background-position: 0 0; }
+  100% { background-position: 240px 0; }
+}
+
+.intro-hud-corner {
+  position: absolute;
+  left: 26px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  color: var(--brand-blue-light);
+  opacity: 0.85;
+}
+
+.intro-hud-corner.tl { top: 24px; }
+.intro-hud-corner.bl { bottom: 26px; }
+
+.flyby-lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.flyby-lane.lane-1 { top: 18%; }
+.flyby-lane.lane-2 { top: 43%; }
+.flyby-lane.lane-3 { top: 68%; }
+
+.flyby-craft {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  transform: translateX(-48vw);
+  will-change: transform, opacity;
+}
+
+.flight-intro-overlay.playing .craft-1 {
+  animation: flyLeftToRight 2.1s cubic-bezier(0.25, 0.8, 0.35, 1) 0.05s both;
+}
+
+.flight-intro-overlay.playing .craft-2 {
+  animation: flyLeftToRight 2.15s cubic-bezier(0.25, 0.8, 0.35, 1) 0.38s both;
+}
+
+.flight-intro-overlay.playing .craft-3 {
+  animation: flyLeftToRight 2.15s cubic-bezier(0.25, 0.8, 0.35, 1) 0.72s both;
+}
+
+@keyframes flyLeftToRight {
+  0% {
+    opacity: 0;
+    transform: translateX(-46vw) translateY(18px) rotate(-5deg) scale(0.82);
+  }
+  16% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 1;
+    transform: translateX(34vw) translateY(-10px) rotate(1.5deg) scale(1.04);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(118vw) translateY(-22px) rotate(5deg) scale(1.08);
+  }
+}
+
+.flyby-trail {
+  width: min(260px, 28vw);
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.55) 45%, var(--brand-blue-light) 100%);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.75);
+}
+
+.flyby-pod {
+  width: clamp(130px, 17vw, 210px);
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--brand-blue-light);
+  background: #0a1426;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 28px rgba(0, 229, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.flyby-pod.light {
+  background: #f5f8fd;
+}
+
+.flyby-pod img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.flyby-pod.light img {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+
+.flyby-label {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(7, 14, 26, 0.88);
+  border: 1px solid rgba(0, 229, 255, 0.48);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--brand-blue-ice);
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Plain Window Portal */
+.intro-plain-window {
+  position: relative;
+  z-index: 4;
+  width: min(920px, 84vw);
+  height: min(560px, 72vh);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 0 0 9999px #040713, 0 32px 90px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.84);
+  transition:
+    opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 780ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 780ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 780ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 500ms ease;
+}
+
+.flight-intro-overlay.window-phase .intro-plain-window {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.flight-intro-overlay.expand-full .intro-plain-window {
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  border-color: transparent;
+}
+
+.plain-window-chrome {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  z-index: 3;
+  background: rgba(236, 241, 248, 0.96);
+  border-bottom: 1px solid rgba(115, 117, 116, 0.22);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  transition: opacity 420ms ease;
+}
+
+.flight-intro-overlay.expand-full .plain-window-chrome {
+  opacity: 0;
+}
+
+.win-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.win-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b8c2d1;
+  display: block;
+}
+
+.win-title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #4b5563;
+}
+
+.plain-window-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #f5f7fb;
+  transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flight-intro-overlay.reveal-inside .plain-window-veil {
+  opacity: 0;
+}
+
+.intro-skip-btn {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  z-index: 6;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-bright);
+  background: rgba(7, 14, 26, 0.85);
+  color: var(--brand-blue-ice);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.intro-skip-btn:hover {
+  background: var(--brand-blue);
+  color: #fff;
+}
+
 /* Reduced Motion Support (Risk R-024 & Scope Map #4) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

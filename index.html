@@ -17,6 +17,61 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- ======================================================================
+       OPENING FLY-BY INTRO + PLAIN WINDOW PORTAL REVEAL
+       1. Fixed-Wing Aerodynamic Prototyping, AeroTrainer Mk-I & Freestyle Pro HD fly left -> right
+       2. Plain minimalist window appears in center
+       3. Current page reveals inside that plain window and expands fullscreen
+       ====================================================================== -->
+  <div class="flight-intro-overlay" id="flightIntroOverlay" aria-hidden="true">
+    <div class="intro-sky-backdrop" id="introSkyBackdrop">
+      <div class="intro-speed-lines"></div>
+      <div class="intro-hud-corner tl">ULTINOX // AIRSPACE CORRIDOR 01</div>
+      <div class="intro-hud-corner bl">FORMATION FLY-BY: LEFT → RIGHT</div>
+    </div>
+
+    <div class="flyby-lane lane-1">
+      <div class="flyby-craft craft-1">
+        <div class="flyby-trail"></div>
+        <div class="flyby-pod light">
+          <img src="WhatsApp Image 2026-12-15 at 13.58.38.jpeg" alt="Fixed-Wing Aerodynamic Prototyping" />
+        </div>
+        <span class="flyby-label">01 // Fixed-Wing Aerodynamic Prototyping</span>
+      </div>
+    </div>
+
+    <div class="flyby-lane lane-2">
+      <div class="flyby-craft craft-2">
+        <div class="flyby-trail"></div>
+        <div class="flyby-pod">
+          <img src="WhatsApp Image 2026-12-15 at 13.58.40.jpeg" alt="ULTINOX AeroTrainer Mk-I" />
+        </div>
+        <span class="flyby-label">02 // ULTINOX AeroTrainer Mk-I</span>
+      </div>
+    </div>
+
+    <div class="flyby-lane lane-3">
+      <div class="flyby-craft craft-3">
+        <div class="flyby-trail"></div>
+        <div class="flyby-pod">
+          <img src="WhatsApp Image 2026-12-15 at 13.58.38 (1).jpeg" alt="ULTINOX Freestyle Pro HD" />
+        </div>
+        <span class="flyby-label">03 // ULTINOX Freestyle Pro HD</span>
+      </div>
+    </div>
+
+    <!-- Plain Window that appears after fly-by, then opens into the current page -->
+    <div class="intro-plain-window" id="introPlainWindow">
+      <div class="plain-window-chrome" id="plainWindowChrome">
+        <span class="win-dots"><i></i><i></i><i></i></span>
+        <span class="win-title">ULTINOX — Innovating Mobility</span>
+      </div>
+      <div class="plain-window-veil" id="plainWindowVeil"></div>
+    </div>
+
+    <button type="button" class="intro-skip-btn" id="introSkipBtn">Skip Intro →</button>
+  </div>
+
   <div class="telemetry-grid-bg" aria-hidden="true"></div>
   <div class="cursor-aura" id="cursorAura" aria-hidden="true"></div>
 
@@ -125,6 +180,7 @@
     <div class="drawer-footer">
       <div><strong>ULTINOX Aerospace &amp; Mobility</strong></div>
       <div>Prices in INR (₹) · Razorpay UPI &amp; WhatsApp Desk Ready</div>
+      <button type="button" class="btn-card" id="replayIntroBtn">Replay Fly-By Intro ↺</button>
       <a href="#queries" class="btn-card primary">Launch Enquiry Ticket</a>
     </div>
   </aside>
@@ -351,74 +407,6 @@
       </div>
     </section>
 
-    <!-- ======================================================================
-         ELEMENTIC KINETIC MARQUEE & 4-PILLAR ENERGY RIBBON
-         ====================================================================== -->
-    <div class="elementic-marquee-wrap" aria-hidden="true">
-      <div class="elementic-marquee-track">
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
-      </div>
-    </div>
-
-    <section class="section elementic-pillars-sec">
-      <div class="container">
-        <div class="elementic-pillars" data-kinetic-reveal>
-          <article class="pillar-card">
-            <div class="pillar-icon aero">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M24 6 L40 38 L24 31 L8 38 Z" />
-                <circle cx="24" cy="24" r="18" stroke-dasharray="4 4" opacity="0.5" />
-              </svg>
-            </div>
-            <h3>Aero Precision</h3>
-            <p>CFD-tuned fixed-wing &amp; multirotor frames balanced for Indian field winds.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon plasma">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="24" cy="24" r="8" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(30 24 24)" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-30 24 24)" />
-              </svg>
-            </div>
-            <h3>Autonomous Core</h3>
-            <p>GNSS waypoint spraying, terrain radar &amp; failsafe telemetry link stacks.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon solar">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="24,4 42,16 42,32 24,44 6,32 6,16" />
-                <polygon points="24,13 33,19 33,29 24,35 15,29 15,19" />
-              </svg>
-            </div>
-            <h3>FPV Velocity</h3>
-            <p>1960KV brushless thrust &amp; 5.8GHz low-latency digital/analog optics.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon emerald">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10 34 L24 10 L38 34 Z" />
-                <line x1="16" y1="26" x2="32" y2="26" />
-                <circle cx="24" cy="20" r="3" />
-              </svg>
-            </div>
-            <h3>Flight Academy</h3>
-            <p>From soldering your first ESC to outdoor multi-axis flight confidence.</p>
-          </article>
-        </div>
-      </div>
-    </section>
 
     <!-- ======================================================================
          3D HANGAR & PRODUCT CATALOGUE
@@ -446,74 +434,6 @@
       </div>
     </section>
 
-    <!-- ======================================================================
-         ELEMENTIC KINETIC MARQUEE & 4-PILLAR ENERGY RIBBON
-         ====================================================================== -->
-    <div class="elementic-marquee-wrap" aria-hidden="true">
-      <div class="elementic-marquee-track">
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
-      </div>
-    </div>
-
-    <section class="section elementic-pillars-sec">
-      <div class="container">
-        <div class="elementic-pillars" data-kinetic-reveal>
-          <article class="pillar-card">
-            <div class="pillar-icon aero">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M24 6 L40 38 L24 31 L8 38 Z" />
-                <circle cx="24" cy="24" r="18" stroke-dasharray="4 4" opacity="0.5" />
-              </svg>
-            </div>
-            <h3>Aero Precision</h3>
-            <p>CFD-tuned fixed-wing &amp; multirotor frames balanced for Indian field winds.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon plasma">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="24" cy="24" r="8" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(30 24 24)" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-30 24 24)" />
-              </svg>
-            </div>
-            <h3>Autonomous Core</h3>
-            <p>GNSS waypoint spraying, terrain radar &amp; failsafe telemetry link stacks.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon solar">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="24,4 42,16 42,32 24,44 6,32 6,16" />
-                <polygon points="24,13 33,19 33,29 24,35 15,29 15,19" />
-              </svg>
-            </div>
-            <h3>FPV Velocity</h3>
-            <p>1960KV brushless thrust &amp; 5.8GHz low-latency digital/analog optics.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon emerald">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10 34 L24 10 L38 34 Z" />
-                <line x1="16" y1="26" x2="32" y2="26" />
-                <circle cx="24" cy="20" r="3" />
-              </svg>
-            </div>
-            <h3>Flight Academy</h3>
-            <p>From soldering your first ESC to outdoor multi-axis flight confidence.</p>
-          </article>
-        </div>
-      </div>
-    </section>
 
     <!-- ======================================================================
          UPCOMING WORKSHOPS & FLIGHT ACADEMY
@@ -534,74 +454,6 @@
       </div>
     </section>
 
-    <!-- ======================================================================
-         ELEMENTIC KINETIC MARQUEE & 4-PILLAR ENERGY RIBBON
-         ====================================================================== -->
-    <div class="elementic-marquee-wrap" aria-hidden="true">
-      <div class="elementic-marquee-track">
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
-      </div>
-    </div>
-
-    <section class="section elementic-pillars-sec">
-      <div class="container">
-        <div class="elementic-pillars" data-kinetic-reveal>
-          <article class="pillar-card">
-            <div class="pillar-icon aero">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M24 6 L40 38 L24 31 L8 38 Z" />
-                <circle cx="24" cy="24" r="18" stroke-dasharray="4 4" opacity="0.5" />
-              </svg>
-            </div>
-            <h3>Aero Precision</h3>
-            <p>CFD-tuned fixed-wing &amp; multirotor frames balanced for Indian field winds.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon plasma">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="24" cy="24" r="8" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(30 24 24)" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-30 24 24)" />
-              </svg>
-            </div>
-            <h3>Autonomous Core</h3>
-            <p>GNSS waypoint spraying, terrain radar &amp; failsafe telemetry link stacks.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon solar">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="24,4 42,16 42,32 24,44 6,32 6,16" />
-                <polygon points="24,13 33,19 33,29 24,35 15,29 15,19" />
-              </svg>
-            </div>
-            <h3>FPV Velocity</h3>
-            <p>1960KV brushless thrust &amp; 5.8GHz low-latency digital/analog optics.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon emerald">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10 34 L24 10 L38 34 Z" />
-                <line x1="16" y1="26" x2="32" y2="26" />
-                <circle cx="24" cy="20" r="3" />
-              </svg>
-            </div>
-            <h3>Flight Academy</h3>
-            <p>From soldering your first ESC to outdoor multi-axis flight confidence.</p>
-          </article>
-        </div>
-      </div>
-    </section>
 
     <!-- ======================================================================
          R&D SOLUTIONS & CAD DIGITAL TWIN
@@ -673,74 +525,6 @@
       </div>
     </section>
 
-    <!-- ======================================================================
-         ELEMENTIC KINETIC MARQUEE & 4-PILLAR ENERGY RIBBON
-         ====================================================================== -->
-    <div class="elementic-marquee-wrap" aria-hidden="true">
-      <div class="elementic-marquee-track">
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
-      </div>
-    </div>
-
-    <section class="section elementic-pillars-sec">
-      <div class="container">
-        <div class="elementic-pillars" data-kinetic-reveal>
-          <article class="pillar-card">
-            <div class="pillar-icon aero">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M24 6 L40 38 L24 31 L8 38 Z" />
-                <circle cx="24" cy="24" r="18" stroke-dasharray="4 4" opacity="0.5" />
-              </svg>
-            </div>
-            <h3>Aero Precision</h3>
-            <p>CFD-tuned fixed-wing &amp; multirotor frames balanced for Indian field winds.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon plasma">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="24" cy="24" r="8" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(30 24 24)" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-30 24 24)" />
-              </svg>
-            </div>
-            <h3>Autonomous Core</h3>
-            <p>GNSS waypoint spraying, terrain radar &amp; failsafe telemetry link stacks.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon solar">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="24,4 42,16 42,32 24,44 6,32 6,16" />
-                <polygon points="24,13 33,19 33,29 24,35 15,29 15,19" />
-              </svg>
-            </div>
-            <h3>FPV Velocity</h3>
-            <p>1960KV brushless thrust &amp; 5.8GHz low-latency digital/analog optics.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon emerald">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10 34 L24 10 L38 34 Z" />
-                <line x1="16" y1="26" x2="32" y2="26" />
-                <circle cx="24" cy="20" r="3" />
-              </svg>
-            </div>
-            <h3>Flight Academy</h3>
-            <p>From soldering your first ESC to outdoor multi-axis flight confidence.</p>
-          </article>
-        </div>
-      </div>
-    </section>
 
     <!-- ======================================================================
          COMPLETE VISUAL HARDWARE ARCHIVE (All 14 Folder Assets + Ghibli Art)
@@ -789,74 +573,6 @@
       </div>
     </section>
 
-    <!-- ======================================================================
-         ELEMENTIC KINETIC MARQUEE & 4-PILLAR ENERGY RIBBON
-         ====================================================================== -->
-    <div class="elementic-marquee-wrap" aria-hidden="true">
-      <div class="elementic-marquee-track">
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
-      </div>
-    </div>
-
-    <section class="section elementic-pillars-sec">
-      <div class="container">
-        <div class="elementic-pillars" data-kinetic-reveal>
-          <article class="pillar-card">
-            <div class="pillar-icon aero">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M24 6 L40 38 L24 31 L8 38 Z" />
-                <circle cx="24" cy="24" r="18" stroke-dasharray="4 4" opacity="0.5" />
-              </svg>
-            </div>
-            <h3>Aero Precision</h3>
-            <p>CFD-tuned fixed-wing &amp; multirotor frames balanced for Indian field winds.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon plasma">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="24" cy="24" r="8" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(30 24 24)" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-30 24 24)" />
-              </svg>
-            </div>
-            <h3>Autonomous Core</h3>
-            <p>GNSS waypoint spraying, terrain radar &amp; failsafe telemetry link stacks.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon solar">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="24,4 42,16 42,32 24,44 6,32 6,16" />
-                <polygon points="24,13 33,19 33,29 24,35 15,29 15,19" />
-              </svg>
-            </div>
-            <h3>FPV Velocity</h3>
-            <p>1960KV brushless thrust &amp; 5.8GHz low-latency digital/analog optics.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon emerald">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10 34 L24 10 L38 34 Z" />
-                <line x1="16" y1="26" x2="32" y2="26" />
-                <circle cx="24" cy="20" r="3" />
-              </svg>
-            </div>
-            <h3>Flight Academy</h3>
-            <p>From soldering your first ESC to outdoor multi-axis flight confidence.</p>
-          </article>
-        </div>
-      </div>
-    </section>
 
     <!-- ======================================================================
          QUERIES & CONSULTATION DESK
@@ -981,74 +697,6 @@
       </div>
     </section>
 
-    <!-- ======================================================================
-         ELEMENTIC KINETIC MARQUEE & 4-PILLAR ENERGY RIBBON
-         ====================================================================== -->
-    <div class="elementic-marquee-wrap" aria-hidden="true">
-      <div class="elementic-marquee-track">
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span><span class="sep">✦</span>
-      </div>
-    </div>
-
-    <section class="section elementic-pillars-sec">
-      <div class="container">
-        <div class="elementic-pillars" data-kinetic-reveal>
-          <article class="pillar-card">
-            <div class="pillar-icon aero">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M24 6 L40 38 L24 31 L8 38 Z" />
-                <circle cx="24" cy="24" r="18" stroke-dasharray="4 4" opacity="0.5" />
-              </svg>
-            </div>
-            <h3>Aero Precision</h3>
-            <p>CFD-tuned fixed-wing &amp; multirotor frames balanced for Indian field winds.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon plasma">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="24" cy="24" r="8" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(30 24 24)" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-30 24 24)" />
-              </svg>
-            </div>
-            <h3>Autonomous Core</h3>
-            <p>GNSS waypoint spraying, terrain radar &amp; failsafe telemetry link stacks.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon solar">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="24,4 42,16 42,32 24,44 6,32 6,16" />
-                <polygon points="24,13 33,19 33,29 24,35 15,29 15,19" />
-              </svg>
-            </div>
-            <h3>FPV Velocity</h3>
-            <p>1960KV brushless thrust &amp; 5.8GHz low-latency digital/analog optics.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon emerald">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10 34 L24 10 L38 34 Z" />
-                <line x1="16" y1="26" x2="32" y2="26" />
-                <circle cx="24" cy="20" r="3" />
-              </svg>
-            </div>
-            <h3>Flight Academy</h3>
-            <p>From soldering your first ESC to outdoor multi-axis flight confidence.</p>
-          </article>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- ======================================================================

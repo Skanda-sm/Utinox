@@ -1466,9 +1466,60 @@
   }
 
   /* ========================================================================
+     10. OPENING 3-AIRCRAFT FLY-BY + PLAIN WINDOW INTRO SEQUENCE
+     ======================================================================== */
+  function initFlightIntro() {
+    const overlay = document.getElementById('flightIntroOverlay');
+    const skipBtn = document.getElementById('introSkipBtn');
+    const replayBtn = document.getElementById('replayIntroBtn');
+    if (!overlay) return;
+
+    let timers = [];
+
+    function clearTimers() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+    }
+
+    function finishIntro() {
+      clearTimers();
+      overlay.classList.remove('playing', 'window-phase', 'reveal-inside', 'expand-full');
+      overlay.classList.add('done');
+    }
+
+    function startIntro() {
+      clearTimers();
+      if (state.ecoMode) {
+        finishIntro();
+        return;
+      }
+      overlay.classList.remove('done', 'playing', 'window-phase', 'reveal-inside', 'expand-full');
+      void overlay.offsetWidth; // restart CSS keyframe animations cleanly on replay
+      overlay.classList.add('playing');
+
+      timers.push(setTimeout(() => overlay.classList.add('window-phase'), 2450));
+      timers.push(setTimeout(() => overlay.classList.add('reveal-inside'), 3100));
+      timers.push(setTimeout(() => overlay.classList.add('expand-full'), 3700));
+      timers.push(setTimeout(() => finishIntro(), 4500));
+    }
+
+    if (skipBtn) skipBtn.addEventListener('click', finishIntro);
+    if (replayBtn) {
+      replayBtn.addEventListener('click', () => {
+        document.getElementById('drawerCloseBtn')?.click();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        startIntro();
+      });
+    }
+
+    startIntro();
+  }
+
+  /* ========================================================================
      BOOT
      ======================================================================== */
   document.addEventListener('DOMContentLoaded', () => {
+    initFlightIntro();
     initDrawer();
     initHero3D();
     initHeroHudStage();
