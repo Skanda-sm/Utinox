@@ -296,6 +296,70 @@ a {
   white-space: nowrap;
 }
 
+/* Middle-aircraft towed ULTINOX company flag */
+.flyby-company-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  transform-origin: right center;
+  will-change: transform;
+  animation: flagWave 0.68s ease-in-out infinite alternate;
+}
+
+.flag-pennant {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px 9px 22px;
+  background: linear-gradient(135deg, #ffffff 0%, #eaf2ff 68%, #d2e4ff 100%);
+  color: #091326;
+  border-top: 2px solid #4e7ab8;
+  border-bottom: 2px solid #4e7ab8;
+  box-shadow: 0 12px 28px rgba(4, 10, 24, 0.42);
+  clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%, 7% 50%);
+}
+
+.flag-emblem {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border: 1px solid #4e7ab8;
+  border-radius: 4px;
+}
+
+.flag-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.flag-copy strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #081226;
+}
+
+.flag-copy span {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  color: #4e7ab8;
+  font-weight: 700;
+}
+
+.flag-tow-rope {
+  width: clamp(28px, 4vw, 54px);
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0 8px, transparent 8px 13px);
+}
+
+@keyframes flagWave {
+  0% { transform: rotate(-1.6deg) skewY(-1deg) translate3d(0, 1px, 0); }
+  100% { transform: rotate(1.6deg) skewY(1.2deg) translate3d(0, -1px, 0); }
+}
+
 .intro-shade {
   position: fixed;
   z-index: 4;
@@ -1227,7 +1291,12 @@ a {
   .flight-vector.lane-c { margin-left: 0; }
   .vector-tag { min-width: 0; }
   .flyby-label { display: none; }
-  .flyby-pod img { width: 120px; }
+  .flyby-pod img { width: 110px; }
+  .flag-pennant { padding: 6px 14px 6px 16px; gap: 7px; }
+  .flag-emblem { width: 22px; height: 22px; }
+  .flag-copy strong { font-size: 13px; }
+  .flag-copy span { font-size: 7px; }
+  .flag-tow-rope { width: 20px; }
   .intro-plain-window { left: 5vw; right: 5vw; top: 12vh; bottom: 12vh; }
   .intro-shade.top, .intro-shade.bottom { height: 12vh; }
   .intro-shade.left, .intro-shade.right { top: 12vh; bottom: 12vh; width: 5vw; }
