@@ -256,13 +256,13 @@ a {
 }
 
 .flight-intro-overlay.playing .flyby-craft.craft-1 {
-  animation: flyLeftToRight 1.38s cubic-bezier(0.22, 0.78, 0.25, 1) 0.05s forwards;
+  animation: flyLeftToRight 2.35s cubic-bezier(0.22, 0.72, 0.28, 1) 0.08s forwards;
 }
 .flight-intro-overlay.playing .flyby-craft.craft-2 {
-  animation: flyLeftToRightBanner 1.48s cubic-bezier(0.22, 0.78, 0.25, 1) 0.28s forwards;
+  animation: flyLeftToRightBanner 2.75s cubic-bezier(0.24, 0.74, 0.26, 1) 0.42s forwards;
 }
 .flight-intro-overlay.playing .flyby-craft.craft-3 {
-  animation: flyLeftToRight 1.38s cubic-bezier(0.22, 0.78, 0.25, 1) 0.55s forwards;
+  animation: flyLeftToRight 2.35s cubic-bezier(0.22, 0.72, 0.28, 1) 0.85s forwards;
 }
 
 @keyframes flyLeftToRight {
@@ -273,10 +273,10 @@ a {
 }
 
 @keyframes flyLeftToRightBanner {
-  0% { transform: translate3d(-62vw, 14px, 0) scale(0.9) rotate(-2deg); opacity: 0; }
-  15% { opacity: 1; }
-  52% { transform: translate3d(18vw, -4px, 0) scale(1.02) rotate(0.8deg); opacity: 1; }
-  100% { transform: translate3d(112vw, -14px, 0) scale(0.96) rotate(1.5deg); opacity: 0.15; }
+  0% { transform: translate3d(-66vw, 14px, 0) scale(0.92) rotate(-1.5deg); opacity: 0; }
+  14% { opacity: 1; }
+  52% { transform: translate3d(14vw, -4px, 0) scale(1.04) rotate(0.6deg); opacity: 1; }
+  100% { transform: translate3d(112vw, -14px, 0) scale(0.97) rotate(1.2deg); opacity: 0.15; }
 }
 
 .flyby-trail {
@@ -292,8 +292,52 @@ a {
   filter: drop-shadow(0 16px 26px rgba(6, 16, 36, 0.44));
 }
 
-.flyby-pod-banner img {
-  width: clamp(290px, 42vw, 560px);
+.flyby-pod-banner {
+  width: clamp(320px, 46vw, 620px);
+}
+
+.banner-plane-rig {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1287 / 291;
+  filter: drop-shadow(0 16px 26px rgba(6, 16, 36, 0.44));
+}
+
+.banner-plane-rig img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  filter: none;
+  will-change: transform;
+}
+
+/* Airplane + spreader cable stay steady with gentle flight buoyancy */
+.banner-plane-rig .rig-plane {
+  clip-path: inset(0 0 0 43.1%);
+  animation: planeCruiseFloat 1.2s ease-in-out infinite alternate;
+}
+
+/* 7 cloth flag strips rippling in a continuous traveling wind wave behind the plane */
+.banner-plane-rig .rig-slice { animation: flagClothRipple 0.52s ease-in-out infinite alternate; }
+.banner-plane-rig .s7 { clip-path: inset(0 56.6% 0 36.5%); --wave-y: 2px; --wave-rot: 0.3deg; animation-delay: 0s; }
+.banner-plane-rig .s6 { clip-path: inset(0 63.0% 0 30.5%); --wave-y: 3.5px; --wave-rot: 0.5deg; animation-delay: -0.09s; }
+.banner-plane-rig .s5 { clip-path: inset(0 69.0% 0 24.5%); --wave-y: 5px; --wave-rot: 0.7deg; animation-delay: -0.18s; }
+.banner-plane-rig .s4 { clip-path: inset(0 75.0% 0 18.5%); --wave-y: 6.5px; --wave-rot: 0.9deg; animation-delay: -0.27s; }
+.banner-plane-rig .s3 { clip-path: inset(0 81.0% 0 12.5%); --wave-y: 8px; --wave-rot: 1.1deg; animation-delay: -0.36s; }
+.banner-plane-rig .s2 { clip-path: inset(0 87.0% 0 6.5%); --wave-y: 9.5px; --wave-rot: 1.3deg; animation-delay: -0.45s; }
+.banner-plane-rig .s1 { clip-path: inset(0 93.0% 0 0%); --wave-y: 11px; --wave-rot: 1.6deg; animation-delay: -0.54s; }
+
+@keyframes planeCruiseFloat {
+  from { transform: translate3d(0, -1.5px, 0); }
+  to { transform: translate3d(0, 2px, 0); }
+}
+
+@keyframes flagClothRipple {
+  0% { transform: translate3d(0, calc(var(--wave-y, 4px) * -1), 0) rotate(calc(var(--wave-rot, 0.5deg) * -1)); }
+  100% { transform: translate3d(0, var(--wave-y, 4px), 0) rotate(var(--wave-rot, 0.5deg)); }
 }
 
 .flyby-label {
@@ -1239,7 +1283,8 @@ a {
   .vector-tag { min-width: 0; }
   .flyby-label { display: none; }
   .flyby-pod img { width: 110px; }
-  .flyby-pod-banner img { width: clamp(240px, 76vw, 340px); }
+  .flyby-pod-banner { width: clamp(250px, 78vw, 350px); }
+  .banner-plane-rig img { width: 100%; }
   .intro-plain-window { left: 5vw; right: 5vw; top: 12vh; bottom: 12vh; }
   .intro-shade.top, .intro-shade.bottom { height: 12vh; }
   .intro-shade.left, .intro-shade.right { top: 12vh; bottom: 12vh; width: 5vw; }

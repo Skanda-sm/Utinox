@@ -108,15 +108,15 @@
         });
       });
 
-      timers.push(setTimeout(() => overlay.classList.add("window-phase"), 1450));
+      timers.push(setTimeout(() => overlay.classList.add("window-phase"), 2850));
       timers.push(
         setTimeout(() => {
           overlay.classList.add("reveal-inside");
           if (typeof state.onRevealStarted === "function") state.onRevealStarted();
-        }, 1820)
+        }, 3300)
       );
-      timers.push(setTimeout(() => overlay.classList.add("expand-full"), 2480));
-      timers.push(setTimeout(finishIntro, 3050));
+      timers.push(setTimeout(() => overlay.classList.add("expand-full"), 4000));
+      timers.push(setTimeout(finishIntro, 4600));
     };
 
     if (skipBtn) skipBtn.addEventListener("click", finishIntro);
