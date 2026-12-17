@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ULTINOX Seller Hub — Drones, Courses &amp; R&amp;D Admin Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Martian+Mono:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- Login Gate -->
+  <section class="login-gate" id="loginGate">
+    <div class="login-card">
+      <div class="login-head">
+        <img src="WhatsApp Image 2026-12-15 at 13.58.36.jpeg" alt="ULTINOX" />
+        <div>
+          <span class="mono-kicker">ULTINOX SELLER HUB</span>
+          <h1>Admin Console Sign-In</h1>
+        </div>
+      </div>
+      <p class="muted">
+        Upload drones, manage beginner-to-advanced courses, publish Garage R&amp;D prototypes, and track GST orders securely.
+      </p>
+      <form id="loginForm" class="stack-form">
+        <div class="field">
+          <label for="loginEmail">ADMIN EMAIL</label>
+          <input id="loginEmail" type="email" required value="admin@ultinox.in" />
+        </div>
+        <div class="field">
+          <label for="loginPass">PASSWORD</label>
+          <input id="loginPass" type="password" required placeholder="Enter admin password" />
+        </div>
+        <button type="submit" class="btn primary">SIGN IN TO SELLER HUB →</button>
+        <div id="loginError" class="err-box" hidden></div>
+      </form>
+      <div class="login-foot">
+        <a href="index.html">← Back to Customer Storefront</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Authenticated Seller Workspace -->
+  <div class="seller-shell" id="sellerShell" hidden>
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <img src="WhatsApp Image 2026-12-15 at 13.58.36.jpeg" alt="ULTINOX" />
+        <div>
+          <strong>ULTINOX</strong>
+          <span>SELLER HUB</span>
+        </div>
+      </div>
+
+      <nav class="sb-nav" id="adminNav">
+        <button type="button" class="sb-link active" data-tab="overview">Dashboard Overview</button>
+        <button type="button" class="sb-link" data-tab="drones">Drones Catalog (Flipkart Upload)</button>
+        <button type="button" class="sb-link" data-tab="courses">Flying Courses Builder</button>
+        <button type="button" class="sb-link" data-tab="rd">Garage R&amp;D (Coming Next)</button>
+        <button type="button" class="sb-link" data-tab="orders">Orders &amp; Course Bookings</button>
+        <button type="button" class="sb-link" data-tab="queries">Customer Queries &amp; Audit</button>
+      </nav>
+
+      <div class="sb-foot">
+        <div class="mono-kicker" id="adminUserLabel">ADMIN</div>
+        <a href="index.html" class="btn ghost">View Storefront ↗</a>
+        <button type="button" class="btn danger" id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="ws-topbar">
+        <h2 id="wsTitle">Dashboard Overview</h2>
+        <span class="badge-secure">HttpOnly Session · HMAC Razorpay · Audit Logged</span>
+      </header>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section class="tab-panel" id="tab-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+      </section>
+
+      <!-- TAB 2: FLIPKART-STYLE DRONE LISTING & UPLOADER -->
+      <section class="tab-panel" id="tab-drones" hidden>
+        <div class="panel-box">
+          <h3>+ Upload New Drone / Aircraft Listing (Flipkart Seller Format)</h3>
+          <form id="productForm" class="grid-form">
+            <div class="field">
+              <label for="pCategory">CATEGORY</label>
+              <select id="pCategory" required>
+                <option value="RC Trainer Aircraft">RC Trainer Aircraft</option>
+                <option value="Trainer Drone">Trainer Drone</option>
+                <option value="4D RC Aerobatic">4D RC Aerobatic</option>
+                <option value="FPV Drone">FPV Drone</option>
+              </select>
+            </div>
+            <div class="field"><label for="pSku">SKU CODE</label><input id="pSku" required placeholder="ULT-FPV-X9" /></div>
+            <div class="field"><label for="pName">PRODUCT TITLE</label><input id="pName" required placeholder="ULTINOX NightHawk FPV" /></div>
+            <div class="field"><label for="pBadge">HIGHLIGHT BADGE</label><input id="pBadge" placeholder="Best Seller / 6S Pro" /></div>
+            <div class="field"><label for="pPrice">SELLING PRICE (INR ₹)</label><input id="pPrice" type="number" min="1" required placeholder="24900" /></div>
+            <div class="field"><label for="pStock">AVAILABLE STOCK QTY</label><input id="pStock" type="number" min="0" required value="10" /></div>
+            <div class="field"><label for="pGst">GST RATE (%)</label><input id="pGst" type="number" min="0" max="28" value="18" /></div>
+            <div class="field"><label for="pWeight">SHIPPING WEIGHT (GRAMS)</label><input id="pWeight" type="number" min="100" value="1200" /></div>
+            <div class="field"><label for="pDims">BOX DIMENSIONS (CM)</label><input id="pDims" value="45 x 45 x 22" /></div>
+
+            <div class="field span-2">
+              <label for="pFileInput">PRODUCT PHOTO (UPLOAD PNG/JPG/WEBP UP TO 4MB OR PICK PATH)</label>
+              <div class="upload-row">
+                <input id="pFileInput" type="file" accept="image/png,image/jpeg,image/webp" />
+                <input id="pImagePath" required value="WhatsApp Image 2026-12-15 at 13.58.37.jpeg" placeholder="Uploaded image path" />
+              </div>
+            </div>
+
+            <div class="field span-3">
+              <label for="pSummary">DESCRIPTION &amp; BOX CONTENTS</label>
+              <textarea id="pSummary" rows="2" required placeholder="Describe frame, radio, battery support, flight modes..."></textarea>
+            </div>
+
+            <div class="field span-3">
+              <label>SPECIFICATIONS KEY-VALUE ATTRIBUTES (FLIPKART SPECS TABLE)</label>
+              <div id="specRows" class="spec-rows"></div>
+              <button type="button" class="btn ghost" id="addSpecRowBtn" style="margin-top:8px;">+ Add Spec Attribute</button>
+            </div>
+
+            <div class="span-3">
+              <button type="submit" class="btn primary">PUBLISH DRONE TO STOREFRONT →</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-box">
+          <h3>Live Drone &amp; Aircraft Inventory</h3>
+          <div class="table-wrap" id="adminProductTable"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: COURSES BUILDER -->
+      <section class="tab-panel" id="tab-courses" hidden>
+        <div class="panel-box">
+          <h3>+ Upload Flying Course (Beginner / Intermediate / Advanced)</h3>
+          <form id="courseForm" class="grid-form">
+            <div class="field"><label for="cCode">COURSE CODE</label><input id="cCode" required placeholder="CRS-PRO-04" /></div>
+            <div class="field"><label for="cTitle">COURSE TITLE</label><input id="cTitle" required placeholder="Autonomous Mapping & Mission Planning" /></div>
+            <div class="field">
+              <label for="cLevel">SKILL LEVEL</label>
+              <select id="cLevel">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+            <div class="field"><label for="cDuration">DURATION</label><input id="cDuration" required placeholder="2 Days (14 Hours)" /></div>
+            <div class="field"><label for="cSchedule">BATCH SCHEDULE</label><input id="cSchedule" required placeholder="Sat–Sun · 09:30 AM" /></div>
+            <div class="field"><label for="cVenue">VENUE / LAB</label><input id="cVenue" required value="ULTINOX Ground Lab & Airfield" /></div>
+            <div class="field"><label for="cSeats">MAX SEATS</label><input id="cSeats" type="number" min="1" value="20" /></div>
+            <div class="field"><label for="cFee">COURSE FEE (INR ₹)</label><input id="cFee" type="number" min="1" required placeholder="2999" /></div>
+
+            <div class="field">
+              <label for="cFileInput">COURSE COVER IMAGE</label>
+              <div class="upload-row">
+                <input id="cFileInput" type="file" accept="image/png,image/jpeg,image/webp" />
+                <input id="cImagePath" value="WhatsApp Image 2026-12-15 at 13.58.40 (1).jpeg" />
+              </div>
+            </div>
+
+            <div class="field span-3">
+              <label for="cSyllabus">SYLLABUS MODULES (ONE TOPIC PER LINE)</label>
+              <textarea id="cSyllabus" rows="3" required placeholder="Frame & Motor Assembly&#10;Pre-flight Safety & Battery Rules&#10;Live Hover & Land Practice"></textarea>
+            </div>
+            <div class="field span-3">
+              <label for="cSummary">COURSE OVERVIEW</label>
+              <textarea id="cSummary" rows="2" required placeholder="Who this course is for and what pilots learn..."></textarea>
+            </div>
+            <div class="span-3">
+              <button type="submit" class="btn primary">PUBLISH COURSE TO STOREFRONT →</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-box">
+          <h3>Active Courses</h3>
+          <div class="table-wrap" id="adminCourseTable"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: GARAGE R&D -->
+      <section class="tab-panel" id="tab-rd" hidden>
+        <div class="panel-box">
+          <h3>+ Add Upcoming Garage R&amp;D Showcase</h3>
+          <form id="rdForm" class="grid-form">
+            <div class="field"><label for="rTitle">PROTOTYPE TITLE</label><input id="rTitle" required placeholder="Solar High-Altitude Glider" /></div>
+            <div class="field"><label for="rStage">DEV STAGE</label><input id="rStage" required placeholder="Bench Testing" /></div>
+            <div class="field"><label for="rEta">RELEASE ETA</label><input id="rEta" required placeholder="Q3 2026" /></div>
+            <div class="field"><label for="rTag">TAG</label><input id="rTag" value="GARAGE R&D" /></div>
+            <div class="field span-2">
+              <label for="rFileInput">PROTOTYPE PHOTO</label>
+              <div class="upload-row">
+                <input id="rFileInput" type="file" accept="image/png,image/jpeg,image/webp" />
+                <input id="rImagePath" value="WhatsApp Image 2026-12-15 at 13.58.38.jpeg" />
+              </div>
+            </div>
+            <div class="field span-3"><label for="rSummary">OVERVIEW</label><textarea id="rSummary" rows="2" required></textarea></div>
+            <div class="span-3"><button type="submit" class="btn primary">PUBLISH GARAGE R&amp;D ITEM →</button></div>
+          </form>
+        </div>
+        <div class="panel-box">
+          <h3>Published Upcoming R&amp;D Items</h3>
+          <div class="table-wrap" id="adminRdTable"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ORDERS & COURSE BOOKINGS -->
+      <section class="tab-panel" id="tab-orders" hidden>
+        <div class="panel-box">
+          <h3>Hardware Orders &amp; Fulfillment Status</h3>
+          <div class="table-wrap" id="adminOrdersTable"></div>
+        </div>
+        <div class="panel-box">
+          <h3>Course Student Registrations</h3>
+          <div class="table-wrap" id="adminBookingsTable"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: QUERIES & AUDIT LOG -->
+      <section class="tab-panel" id="tab-queries" hidden>
+        <div class="panel-box">
+          <h3>Customer Queries (5-Track Lead Desk)</h3>
+          <div class="table-wrap" id="adminQueriesTable"></div>
+        </div>
+        <div class="panel-box">
+          <h3>Security &amp; Action Audit Log</h3>
+          <div class="table-wrap" id="adminAuditTable"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="adminToast"></div>
+  <script src="admin.js"></script>
+</body>
+</html>
