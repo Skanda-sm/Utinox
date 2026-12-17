@@ -3,25 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ULTINOX — Innovating Mobility | 3D Autonomous Drones, FPV & Flight Academy</title>
+  <title>ULTINOX — Autonomous Aerial &amp; Drone Systems | BlackVolt-Style 3D Showcase</title>
   <meta
     name="description"
-    content="ULTINOX engineers agricultural drones, carbon FPV racers, fixed-wing RC aircraft, DIY telemetry kits, R&D solutions, and hands-on flight workshops across India."
+    content="ULTINOX engineers agricultural multirotors, carbon FPV racers, fixed-wing trainers, DIY kits, R&D prototyping, and hands-on drone workshops across India."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Martian+Mono:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <!-- ======================================================================
-       OPENING FLY-BY INTRO + PLAIN WINDOW PORTAL REVEAL
-       1. Fixed-Wing Aerodynamic Prototyping, AeroTrainer Mk-I & Freestyle Pro HD fly left -> right
-       2. Plain minimalist window appears in center
-       3. Current page reveals inside that plain window and expands fullscreen
+       OPENING 3-PLANE GHIBLI FLY-BY + PLAIN WINDOW PORTAL REVEAL (KEPT INTACT)
        ====================================================================== -->
   <div class="flight-intro-overlay" id="flightIntroOverlay" aria-hidden="true">
     <div class="intro-sky-backdrop" id="introSkyBackdrop">
@@ -60,7 +57,7 @@
       </div>
     </div>
 
-    <!-- 4 lightweight GPU edge curtains + Plain Window that opens smoothly -->
+    <!-- 4 GPU-only edge curtains + Plain Window that opens smoothly into site -->
     <div class="intro-shade top" aria-hidden="true"></div>
     <div class="intro-shade bottom" aria-hidden="true"></div>
     <div class="intro-shade left" aria-hidden="true"></div>
@@ -76,46 +73,37 @@
     <button type="button" class="intro-skip-btn" id="introSkipBtn">Skip Intro →</button>
   </div>
 
-  <div class="telemetry-grid-bg" aria-hidden="true"></div>
-
   <!-- ======================================================================
-       HEADER & HAMBURGER SIDE MENU (Present on every view per brief)
+       PERSISTENT TOP HEADER + SCROLL PROGRESS + HAMBURGER SIDE MENU
        ====================================================================== -->
   <header class="topbar" id="topbar">
-    <div class="container topbar-inner">
-      <a href="#hero" class="brand-link" aria-label="ULTINOX Home">
-        <div class="brand-logo-wrap">
-          <img
-            src="WhatsApp Image 2026-12-15 at 13.58.36.jpeg"
-            alt="ULTINOX Innovating Mobility"
-            width="159"
-            height="72"
-          />
-        </div>
-        <span class="brand-status">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          Telemetry Link Ready
+    <div class="topbar-inner">
+      <a href="#vehicle" class="brand-link" aria-label="ULTINOX Home">
+        <img
+          src="WhatsApp Image 2026-12-15 at 13.58.36.jpeg"
+          alt="ULTINOX Innovating Mobility"
+          class="brand-emblem"
+        />
+        <span class="brand-wordmark">
+          <strong>ULTINOX</strong>
+          <span>Aerospace</span>
         </span>
       </a>
 
       <nav class="topbar-nav" aria-label="Primary">
-        <a href="#ghibli-horizon">Sky Vision</a>
-        <a href="#hangar">3D Hangar</a>
-        <a href="#workshops">Upcoming</a>
-        <a href="#rd-solutions">R&amp;D Lab</a>
-        <a href="#archive">Visuals</a>
-        <a href="#queries">Queries</a>
+        <a href="#vehicle" class="active">SYSTEMS</a>
+        <a href="#inside">INSIDE</a>
+        <a href="#modes">MODES</a>
+        <a href="#fleet">FLEET</a>
+        <a href="#workshops">ACADEMY</a>
+        <a href="#status">ENGINEERING</a>
       </nav>
 
       <div class="topbar-actions">
-        <button type="button" class="btn-pill-sm spectrum-btn" id="themeCycleBtn" title="Switch Elementic Color Spectrum">
-          <span class="spectrum-dot" aria-hidden="true"></span>
-          <span id="themeCycleLabel">Aurora</span>
+        <button type="button" class="mono-pill" id="cartBtn" aria-label="Open Flight Order Cart">
+          CART <span id="cartCount">0</span>
         </button>
-        <button type="button" class="btn-pill-sm" id="cartBtn" aria-label="Open Flight Order Cart">
-          <span class="cart-label">Cart</span>
-          <span class="btn-cart-count" id="cartCount">0</span>
-        </button>
+        <a href="#queries" class="chamfer-btn primary hide-xs">CONTACT</a>
         <button
           type="button"
           class="hamburger-btn"
@@ -125,271 +113,301 @@
           aria-controls="sideDrawer"
         >
           <span class="hamburger-lines" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
+            <span></span><span></span><span></span>
           </span>
-          <span class="hamburger-label">Menu</span>
+          <span class="hamburger-label">MENU</span>
         </button>
       </div>
     </div>
+    <div class="header-progress-track" aria-hidden="true">
+      <div class="header-progress-bar" id="headerProgressBar"></div>
+    </div>
   </header>
 
+  <!-- Right Vertical Tactical Depth / Stage Gauge -->
+  <aside class="right-stage-gauge" id="rightStageGauge" aria-hidden="true">
+    <div class="gauge-track">
+      <div class="gauge-marker" id="gaugeMarker">
+        <span class="gauge-bolt">⚡</span>
+        <span class="gauge-label" id="gaugeLabel">TRANSIT</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Hamburger Side Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="side-drawer" id="sideDrawer" aria-hidden="true" aria-label="Site Navigation Drawer">
     <div>
       <div class="drawer-header">
-        <img
-          src="WhatsApp Image 2026-12-15 at 13.58.36.jpeg"
-          alt="ULTINOX Logo"
-          style="height: 36px; width: auto"
-        />
+        <img src="WhatsApp Image 2026-12-15 at 13.58.36.jpeg" alt="ULTINOX Logo" style="height:34px;width:auto;" />
         <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="Close menu">✕</button>
       </div>
 
       <nav class="drawer-links" aria-label="Drawer Navigation">
-        <a href="#hero"><span><span class="idx">01</span> 3D Flight Deck</span><span>→</span></a>
-        <a href="#ghibli-horizon"><span><span class="idx">02</span> Ghibli Sky Horizon</span><span>→</span></a>
-        <a href="#hangar"><span><span class="idx">03</span> 3D Fleet &amp; DIY Hangar</span><span>→</span></a>
-        <a href="#workshops"><span><span class="idx">04</span> Upcoming Workshops</span><span>→</span></a>
-        <a href="#rd-solutions"><span><span class="idx">05</span> R&amp;D CAD &amp; Field Ops</span><span>→</span></a>
-        <a href="#archive"><span><span class="idx">06</span> All Hardware Visuals</span><span>→</span></a>
-        <a href="#queries"><span><span class="idx">07</span> Queries &amp; Custom Orders</span><span>→</span></a>
+        <a href="#vehicle"><span>01 / 3D STICKY DRONE STORY</span><span>→</span></a>
+        <a href="#inside"><span>02 / INSIDE THE HULL CUTAWAY</span><span>→</span></a>
+        <a href="#modes"><span>03 / TWO-MODE SIMULATOR</span><span>→</span></a>
+        <a href="#fleet"><span>04 / FLEET &amp; DIY CATALOGUE</span><span>→</span></a>
+        <a href="#workshops"><span>05 / WORKSHOPS &amp; R&amp;D</span><span>→</span></a>
+        <a href="#archive"><span>06 / COMPLETE VISUAL MATRIX</span><span>→</span></a>
+        <a href="#status"><span>07 / ENGINEERING STATUS</span><span>→</span></a>
+        <a href="#queries"><span>08 / QUERIES &amp; CONTACT</span><span>→</span></a>
       </nav>
     </div>
 
     <div class="drawer-footer">
-      <div><strong>ULTINOX Aerospace &amp; Mobility</strong></div>
-      <div>Prices in INR (₹) · Razorpay UPI &amp; WhatsApp Desk Ready</div>
-      <button type="button" class="btn-card" id="replayIntroBtn">Replay Fly-By Intro ↺</button>
-      <a href="#queries" class="btn-card primary">Launch Enquiry Ticket</a>
+      <div class="mono-dim">ULTINOX · INNOVATING MOBILITY</div>
+      <button type="button" class="chamfer-btn" id="replayIntroBtn">REPLAY FLY-BY INTRO ↺</button>
+      <a href="#queries" class="chamfer-btn primary">START CONVERSATION →</a>
     </div>
   </aside>
 
-  <!-- ======================================================================
-       HERO — INTERACTIVE 3D CANVAS + GHIBLI ATMOSPHERE + LIVE HUD STAGE
-       ====================================================================== -->
   <main>
-    <section class="hero" id="hero">
-      <div class="ghibli-sky-backdrop" aria-hidden="true">
-        <img
-          id="heroGhibliImg"
-          class="ghibli-sky-img"
-          src="assets/ghibli-sky-academy.jpg"
-          alt=""
-        />
-        <div class="hero-scrim"></div>
+    <!-- ====================================================================
+         SECTION 1: #vehicle — STICKY 7-STAGE THREE.JS WEBGL2 DRONE STORY
+         ==================================================================== -->
+    <section class="story-section" id="vehicle">
+      <!-- Sticky Full-Viewport 3D Canvas Stage -->
+      <div class="story-stage" id="storyStage">
+        <canvas id="story-canvas" aria-label="Interactive 3D ULTINOX drone"></canvas>
+
+        <!-- Left Vertical Tick Rail -->
+        <div class="story-rail" id="storyRail" aria-hidden="true">
+          <div class="story-rail-fill" id="storyRailFill"></div>
+          <div class="story-ticks">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <!-- Stage Corner HUD -->
+        <div class="stage-hud-top-right" id="stageCounter">01 / 07</div>
+        <div class="stage-hud-bottom-left">ULTINOX AERIAL</div>
+        <div class="stage-hud-bottom-right" id="stageModeTag">TRANSIT</div>
+
+        <!-- Projected 3D Hotspot Pins (Active on Step 07 EXPLORE) -->
+        <div class="explore-pins" id="explorePins" aria-hidden="true"></div>
+        <div class="explore-drag-hint" id="exploreDragHint" hidden>DRAG TO TURN THE VEHICLE · CLICK A PIN TO INSPECT</div>
       </div>
 
-      <canvas id="hero3dCanvas" aria-label="Interactive 3D drone telemetry wireframe"></canvas>
+      <!-- 7 Scrolling Story Steps -->
+      <div class="story-steps">
+        <!-- Step 0: Hero -->
+        <article class="story-step" data-step="0" data-stage="TRANSIT">
+          <div class="step-inner">
+            <span class="kicker">/// PROGRAMME 01 · AUTONOMOUS FLIGHT</span>
+            <h1 class="hero-display">ULTINOX<br />AERIAL</h1>
+            <p class="step-lead">
+              Autonomous agricultural multirotors, carbon-fiber FPV platforms, fixed-wing trainers, and field engineering workshops—engineered for Indian airspace.
+            </p>
+            <div class="tag-row">
+              <span class="tech-tag">FREE-FLIGHT AUV</span>
+              <span class="tech-tag">FPV &amp; AGRI-SPRAY</span>
+            </div>
+            <a href="#step-form" class="scroll-cue">Scroll to the vehicle ↓</a>
+          </div>
+        </article>
 
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <span class="eyebrow">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            Aerospace Engineering · Drag Canvas to Orbit 3D Airframe
-          </span>
-          <h1 class="hero-title">
-            Next-Gen <span class="accent">3D Aerial</span> Mobility &amp; Flight Systems
-          </h1>
-          <p class="hero-subtitle">
-            Precision agricultural multirotors, carbon-fiber FPV racers, fixed-wing trainers, and hands-on engineering workshops — engineered by ULTINOX in steel blue and titanium grade carbon.
+        <!-- Step 1: FORM -->
+        <article class="story-step" id="step-form" data-step="1" data-stage="PLANFORM">
+          <div class="step-inner">
+            <span class="step-watermark">01</span>
+            <span class="kicker">/// FORM</span>
+            <h2 class="step-heading">ONE CARBON<br />AIRFRAME.</h2>
+            <p class="step-body">
+              A rigid carbon-composite central bus carrying four foldable rotor booms, integrated avionics dome, and quick-release payload rails underneath.
+            </p>
+            <div class="tag-row">
+              <span class="tech-tag">CARBON MONOCOQUE</span>
+              <span class="tech-tag">MODULAR PAYLOAD</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Step 2: CRUISE -->
+        <article class="story-step" data-step="2" data-stage="CRUISE">
+          <div class="step-inner">
+            <span class="step-watermark">02</span>
+            <span class="kicker">/// CRUISE</span>
+            <h2 class="step-heading">GLIDE.<br />HOLD LINE.</h2>
+            <p class="step-body">
+              Autonomous waypoint profiling across undulating terrain. Dynamic pitch-and-elevation trim locks altitude with minimal battery draw per hectare.
+            </p>
+            <div class="tag-row">
+              <span class="tech-tag">TERRAIN RADAR</span>
+              <span class="tech-tag">WAYPOINT GRID</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Step 3: WORK -->
+        <article class="story-step" data-step="3" data-stage="WORK ON STATION">
+          <div class="step-inner">
+            <span class="step-watermark">03</span>
+            <span class="kicker">/// WORK</span>
+            <h2 class="step-heading">WORK<br />ON STATION.</h2>
+            <p class="step-body">
+              High-KV brushless outrunners unfold and drive quad carbon blades at full thrust—delivering stable hover lift under 10L spray payloads or HD FPV rigs.
+            </p>
+            <div class="tag-row">
+              <span class="tech-tag">ROTORS ENGAGED</span>
+              <span class="tech-tag">HIGH-THRUST ESC</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Step 4: REPORT -->
+        <article class="story-step" data-step="4" data-stage="TELEMETRY">
+          <div class="step-inner">
+            <span class="step-watermark">04</span>
+            <span class="kicker">/// REPORT</span>
+            <h2 class="step-heading">TELEMETRY<br />LOCK.</h2>
+            <p class="step-body">
+              Dual-band 2.4 / 5.8 GHz mast link streams real-time attitude, voltage, GNSS lock, and mission logs straight to the ground control terminal.
+            </p>
+            <div class="tag-row">
+              <span class="tech-tag">MAST LINK UP</span>
+              <span class="tech-tag">2.4 / 5.8 GHZ</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Step 5: RECOVER -->
+        <article class="story-step" data-step="5" data-stage="RECOVER">
+          <div class="step-inner">
+            <span class="step-watermark">05</span>
+            <span class="kicker">/// RECOVER</span>
+            <h2 class="step-heading">RETURN TO<br />STATION.</h2>
+            <p class="step-body">
+              Smart low-voltage and link-loss failsafes fly a smooth curved descent trajectory back onto the illuminated ULTINOX landing pad.
+            </p>
+            <div class="tag-row">
+              <span class="tech-tag">HEADING HOME</span>
+              <span class="tech-tag">GROUND PAD LOCK</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Step 6: EXPLORE -->
+        <article class="story-step step-explore" data-step="6" data-stage="EXPLORE">
+          <div class="step-inner">
+            <span class="step-watermark">06</span>
+            <span class="kicker">/// EXPLORE</span>
+            <h2 class="step-heading">SELECT A PART.</h2>
+            <div class="explore-list" id="explorePartList">
+              <button type="button" class="explore-item active" data-part="hull"><span>01</span> AIRFRAME HULL</button>
+              <button type="button" class="explore-item" data-part="motors"><span>02</span> BRUSHLESS MOTORS</button>
+              <button type="button" class="explore-item" data-part="props"><span>03</span> FOLDING PROPS</button>
+              <button type="button" class="explore-item" data-part="mast"><span>04</span> TELEMETRY MAST</button>
+              <button type="button" class="explore-item" data-part="tank"><span>05</span> PAYLOAD TANK</button>
+              <button type="button" class="explore-item" data-part="avionics"><span>06</span> AVIONICS CORE</button>
+              <button type="button" class="explore-item" data-part="battery"><span>07</span> 6S BATTERY PACK</button>
+            </div>
+            <div class="explore-readout" id="exploreReadout">
+              <strong>CARBON AIRFRAME HULL:</strong> Lightweight composite bus engineered for high torsional stiffness and field durability.
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 2: #inside — SCROLL-DRIVEN 3D EXPLODED CUTAWAY
+         ==================================================================== -->
+    <section class="inside-section" id="inside">
+      <div class="inside-sticky" id="explodeStage">
+        <canvas id="explode-canvas" aria-label="Exploded 3D internals cutaway"></canvas>
+        <div class="explode-labels" id="explodeLabels"></div>
+        <div class="inside-caption">INSIDE THE HULL · 3D SUBSYSTEM CUTAWAY</div>
+
+        <div class="inside-overlay-content">
+          <span class="step-watermark">07</span>
+          <span class="kicker">/// INSIDE THE HULL</span>
+          <h2 class="step-heading">OPENED UP.</h2>
+          <p class="step-body">
+            Scroll down to separate the upper carbon canopy, skids, and rotor arms—revealing the flight controller stack, ESC array, battery core, and payload manifold.
+          </p>
+          <button type="button" class="chamfer-btn primary" id="open3dModalBtn">OPEN 3D VIEWER →</button>
+
+          <div class="inside-part-panel">
+            <div class="kicker" style="margin-bottom:8px;">SUBSYSTEM ARCHITECTURE</div>
+            <div class="inside-sublist" id="insideSublist">
+              <button type="button" class="sub-chip active" data-sub="canopy">CANOPY SHELL</button>
+              <button type="button" class="sub-chip" data-sub="fc">FLIGHT CONTROLLER</button>
+              <button type="button" class="sub-chip" data-sub="esc">55A ESC STACK</button>
+              <button type="button" class="sub-chip" data-sub="battery">6S LIPO CORE</button>
+              <button type="button" class="sub-chip" data-sub="gnss">GNSS + MAST</button>
+              <button type="button" class="sub-chip" data-sub="tank">10L SPRAY MODULE</button>
+            </div>
+            <p class="sub-detail" id="insideSubDetail">
+              Weather-sealed red/carbon canopy fairing protecting the avionics stack from spray mist and dust.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 3: #modes — TWO MODES INTERACTIVE 3D FLIGHT SIMULATOR
+         ==================================================================== -->
+    <section class="section-band" id="modes">
+      <div class="container modes-grid">
+        <div class="modes-copy">
+          <span class="step-watermark">08</span>
+          <span class="kicker">/// TWO MODES</span>
+          <h2 class="step-heading">AUTONOMOUS AUV.<br />AGILE FPV.</h2>
+
+          <div class="modes-tabs" role="tablist">
+            <button type="button" class="mode-tab active" data-sim-mode="auv">AUV</button>
+            <button type="button" class="mode-tab" data-sim-mode="fpv">FPV</button>
+          </div>
+
+          <p class="step-body" id="modesDesc">
+            Autonomous multirotor flight follows programmed sawtooth terrain grids—folding high-efficiency cruise stability with zero pilot stick load.
           </p>
 
-          <div class="hero-cta-row">
-            <a href="#hangar" class="btn-primary">Enter 3D Hangar →</a>
-            <a href="#workshops" class="btn-ghost">Explore Upcoming Batches</a>
-          </div>
-
-          <div class="hero-metrics">
-            <div class="metric-chip">
-              <strong>4+ Fleet</strong>
-              <span>Airframe Classes</span>
-            </div>
-            <div class="metric-chip">
-              <strong>100% Hands-On</strong>
-              <span>Build &amp; Flight Labs</span>
-            </div>
-            <div class="metric-chip">
-              <strong>16+ Assets</strong>
-              <span>CAD to Field Ops</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Interactive 3D HUD Product Stage -->
-        <aside class="hero-hud-card" aria-label="Live Vehicle Telemetry Stage">
-          <div class="hud-top-bar">
-            <span id="hudVehicleName">ULT-AG-X4 · ULTINOX Agri-Pulse X4</span>
-            <span>HUD // LIVE-3D</span>
-          </div>
-
-          <div class="hud-mode-pills" role="tablist" aria-label="Select 3D Airframe">
-            <button type="button" class="hud-mode-btn active" data-product="agri-pulse-x4">Agri-Pulse X4</button>
-            <button type="button" class="hud-mode-btn" data-product="apex-5-fpv">Apex-5 FPV</button>
-            <button type="button" class="hud-mode-btn" data-product="aerotrainer-mk1">AeroTrainer Mk-I</button>
-            <button type="button" class="hud-mode-btn" data-product="f450-diy-kit">F450 DIY Kit</button>
-          </div>
-
-          <div class="hud-stage-frame" id="hudStageFrame">
-            <img
-              id="hudStageImg"
-              src="WhatsApp Image 2026-12-15 at 13.58.37.jpeg"
-              alt="ULTINOX Agri-Pulse X4 Drone"
-            />
-            <div class="hud-reticle" aria-hidden="true"></div>
-          </div>
-
-          <div class="hud-telemetry-grid">
-            <div class="hud-stat">
-              <span>ALTITUDE</span>
-              <strong id="statAlt">12.4 m</strong>
-            </div>
-            <div class="hud-stat">
-              <span>ROTOR RPM</span>
-              <strong id="statRpm">6,420</strong>
-            </div>
-            <div class="hud-stat">
-              <span>BATTERY</span>
-              <strong id="statBatt">94%</strong>
-            </div>
-            <div class="hud-stat">
-              <span>TELEMETRY</span>
-              <strong id="statLink">2.4/5.8G</strong>
-            </div>
-          </div>
-
-          <div class="hud-controls-row">
-            <button type="button" class="btn-pill-sm" id="ecoModeBtn">3D Mode: Full</button>
-            <button type="button" class="btn-pill-sm" id="ghibliBoostBtn">Sky: Stealth</button>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         CAPABILITY RIBBON & 4-PILLAR OVERVIEW
-         ====================================================================== -->
-    <div class="capability-ribbon" aria-hidden="true">
-      <div class="container capability-ribbon-inner">
-        <span>AGRI-SPRAY QUADS</span><span class="sep">✦</span>
-        <span>FPV CARBON RACERS</span><span class="sep">✦</span>
-        <span>FIXED-WING TRAINERS</span><span class="sep">✦</span>
-        <span>DIY TELEMETRY KITS</span><span class="sep">✦</span>
-        <span>PILOT TRAINING ACADEMY</span><span class="sep">✦</span>
-        <span>CUSTOM CAD R&amp;D</span>
-      </div>
-    </div>
-
-    <section class="section elementic-pillars-sec">
-      <div class="container">
-        <div class="elementic-pillars">
-          <article class="pillar-card">
-            <div class="pillar-icon aero">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M24 6 L40 38 L24 31 L8 38 Z" />
-                <circle cx="24" cy="24" r="18" stroke-dasharray="4 4" opacity="0.5" />
-              </svg>
-            </div>
-            <h3>Aero Precision</h3>
-            <p>CFD-tuned fixed-wing &amp; multirotor frames balanced for Indian field winds.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon plasma">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="24" cy="24" r="8" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(30 24 24)" />
-                <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-30 24 24)" />
-              </svg>
-            </div>
-            <h3>Autonomous Core</h3>
-            <p>GNSS waypoint spraying, terrain radar &amp; failsafe telemetry link stacks.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon solar">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="24,4 42,16 42,32 24,44 6,32 6,16" />
-                <polygon points="24,13 33,19 33,29 24,35 15,29 15,19" />
-              </svg>
-            </div>
-            <h3>FPV Velocity</h3>
-            <p>1960KV brushless thrust &amp; 5.8GHz low-latency digital/analog optics.</p>
-          </article>
-          <article class="pillar-card">
-            <div class="pillar-icon emerald">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10 34 L24 10 L38 34 Z" />
-                <line x1="16" y1="26" x2="32" y2="26" />
-                <circle cx="24" cy="20" r="3" />
-              </svg>
-            </div>
-            <h3>Flight Academy</h3>
-            <p>From soldering your first ESC to outdoor multi-axis flight confidence.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         GHIBLI SKY HORIZON & BRAND IDENTITY SECTION
-         ====================================================================== -->
-    <section class="section" id="ghibli-horizon">
-      <div class="container">
-        <div class="ghibli-panorama-card">
-          <div class="ghibli-canvas-stage">
-            <img
-              src="assets/ghibli-flight-field.jpg"
-              alt="Studio Ghibli inspired aerial flight field with agricultural multirotor and FPV drone soaring over sunlit terraces"
-              style="width: 100%; height: 100%; object-fit: cover"
-              loading="lazy"
-            />
-            <button type="button" class="stage-pop-pill" data-open-holo="2">Inspect Art ↗</button>
-            <span class="ghibli-overlay-badge">
-              SKY-HORIZON ART // Autonomous Multirotor &amp; FPV Formation
-            </span>
-          </div>
-
-          <div class="ghibli-story-panel">
-            <span class="section-tag">02 · Innovating Mobility</span>
-            <h2 class="section-title">Where Open-Sky Craft Meets Precision Avionics</h2>
-            <p class="card-desc">
-              ULTINOX bridges painterly open-sky exploration with rugged Indian field engineering—delivering custom spraying multirotors, agile FPV platforms, fixed-wing trainers, and structured build-and-fly labs.
-            </p>
-            <div class="brand-identity-strip" data-open-holo="1" role="button" tabindex="0" title="Click to view brand emblem">
-              <img
-                src="WhatsApp Image 2026-12-15 at 13.58.35.jpeg"
-                alt="ULTINOX Official Studio Crest"
-              />
-              <div>
-                <strong>Official Brand Palette</strong>
-                <p>Steel Blue #4e7ab8 · Slate Titanium #737574 · Crisp White</p>
+          <div class="dpad-panel">
+            <div class="kicker">OPERATOR CONTROL · TRY IT</div>
+            <div class="dpad-wrap">
+              <div class="dpad-grid">
+                <span></span>
+                <button type="button" class="dpad-btn" data-dir="up" aria-label="Pitch / Climb Up">↑</button>
+                <span></span>
+                <button type="button" class="dpad-btn" data-dir="left" aria-label="Move / Yaw Left">←</button>
+                <button type="button" class="dpad-btn" data-dir="down" aria-label="Descend Down">↓</button>
+                <button type="button" class="dpad-btn" data-dir="right" aria-label="Advance Right">→</button>
+              </div>
+              <div class="dpad-telemetry">
+                <div>MODE: <strong id="simModeReadout">AUTONOMOUS AUV</strong></div>
+                <div>PITCH: <strong id="simPitchReadout">0.0°</strong></div>
+                <div>ALTITUDE: <strong id="simAltReadout">14.2 m</strong></div>
               </div>
             </div>
           </div>
         </div>
+
+        <div class="modes-viewport">
+          <canvas id="modes-canvas" aria-label="Interactive AUV and FPV 3D simulator"></canvas>
+          <span class="modes-corner-tag" id="modesCanvasTag">SIM // FREE-SWIMMING AUV</span>
+        </div>
       </div>
     </section>
 
-
-    <!-- ======================================================================
-         3D HANGAR & PRODUCT CATALOGUE
-         ====================================================================== -->
-    <section class="section" id="hangar">
+    <!-- ====================================================================
+         SECTION 4: #fleet — ULTINOX HARDWARE CATALOGUE (INR)
+         ==================================================================== -->
+    <section class="section-band" id="fleet">
       <div class="container">
-        <div class="section-header">
+        <div class="band-head">
           <div>
-            <span class="section-tag">03 · Flight Hangar</span>
-            <h2 class="section-title">Autonomous Fleet, FPV &amp; DIY Kits</h2>
-            <p class="section-desc">
-              Inspect hardware specifications or queue directly via Razorpay Pay Link and WhatsApp desk.
-            </p>
+            <span class="kicker">/// HARDWARE PROGRAMME</span>
+            <h2 class="step-heading">DRONE FLEET &amp; DIY KITS.</h2>
           </div>
           <div class="filter-bar" role="group" aria-label="Filter drone catalogue">
-            <button type="button" class="filter-btn active" data-filter="All">All Systems</button>
-            <button type="button" class="filter-btn" data-filter="Agricultural">Agricultural</button>
-            <button type="button" class="filter-btn" data-filter="FPV">FPV Drones</button>
-            <button type="button" class="filter-btn" data-filter="RC Aircraft">RC Aircraft</button>
-            <button type="button" class="filter-btn" data-filter="DIY Kits">DIY Kits</button>
+            <button type="button" class="filter-btn active" data-filter="All">ALL</button>
+            <button type="button" class="filter-btn" data-filter="Agricultural">AGRICULTURAL</button>
+            <button type="button" class="filter-btn" data-filter="FPV">FPV</button>
+            <button type="button" class="filter-btn" data-filter="RC Aircraft">RC AIRCRAFT</button>
+            <button type="button" class="filter-btn" data-filter="DIY Kits">DIY KITS</button>
           </div>
         </div>
 
@@ -397,169 +415,158 @@
       </div>
     </section>
 
-
-    <!-- ======================================================================
-         UPCOMING WORKSHOPS & FLIGHT ACADEMY
-         ====================================================================== -->
-    <section class="section" id="workshops">
+    <!-- ====================================================================
+         SECTION 5: #workshops — FLIGHT ACADEMY, R&D & GHIBLI HORIZON
+         ==================================================================== -->
+    <section class="section-band" id="workshops">
       <div class="container">
-        <div class="section-header">
+        <div class="band-head">
           <div>
-            <span class="section-tag">04 · Upcoming Batches</span>
-            <h2 class="section-title">Hands-On Workshops &amp; Pilot Training</h2>
-            <p class="section-desc">
-              Small-batch engineering labs covering basic quadcopter builds, fixed-wing aerodynamics, FPV goggle immersion, and field safety operations.
-            </p>
+            <span class="kicker">/// TRAINING &amp; PROTOTYPING</span>
+            <h2 class="step-heading">WORKSHOPS &amp; R&amp;D LAB.</h2>
           </div>
         </div>
 
         <div class="workshops-grid" id="workshopsGrid"></div>
-      </div>
-    </section>
 
-
-    <!-- ======================================================================
-         R&D SOLUTIONS & CAD DIGITAL TWIN
-         ====================================================================== -->
-    <section class="section" id="rd-solutions">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="section-tag">05 · R&amp;D Solutions</span>
-            <h2 class="section-title">From Isometric CAD Twin to Field Hexacopter</h2>
-            <p class="section-desc">
-              Bespoke airframe prototyping, payload integration, and field flight validation for agriculture, academia, and industrial inspection.
-            </p>
-          </div>
-        </div>
-
-        <div class="rd-grid">
-          <article class="rd-card rd-cad-card">
-            <div class="rd-media contain rd-cad-stage">
-              <div class="cad-blueprint-grid" aria-hidden="true"></div>
-              <img
-                src="WhatsApp Image 2026-12-15 at 13.58.38.jpeg"
-                alt="ULTINOX Fixed-Wing Isometric 3D CAD Digital Twin"
-                loading="lazy"
-              />
-              <span class="cad-tag-chip tl">CG · LOCKED</span>
-              <span class="cad-tag-chip br">L/D · 14.2</span>
-              <button type="button" class="stage-pop-pill" data-open-holo="12">Inspect CAD ↗</button>
+        <!-- R&D + Brand + Ghibli Showcase Grid -->
+        <div class="rd-tactical-grid">
+          <article class="tactical-split-card">
+            <div class="tactical-media contain">
+              <img src="WhatsApp Image 2026-12-15 at 13.58.38.jpeg" alt="ULTINOX Fixed-Wing Isometric CAD Twin" loading="lazy" />
+              <button type="button" class="view-chip" data-open-holo="12">INSPECT ↗</button>
             </div>
-            <div class="rd-content">
-              <span class="section-tag">CAD &amp; Airframe R&amp;D</span>
-              <h3 class="card-title">Fixed-Wing Aerodynamic Prototyping</h3>
-              <p class="card-desc">
-                Parametric wing geometry, propulsion matching, CG modeling, and rapid CNC/foam airframe iteration for endurance and training missions.
-              </p>
-              <a href="#queries" class="btn-card primary">Discuss Custom Airframe</a>
+            <div class="tactical-copy">
+              <span class="kicker">/// CAD PROTOTYPING</span>
+              <h3>FIXED-WING AERODYNAMIC TWIN</h3>
+              <p>Parametric wing geometry, CG modeling, and rapid airframe prototyping from digital twin to runway tests.</p>
+              <a href="#queries" class="chamfer-btn">REQUEST R&amp;D</a>
             </div>
           </article>
 
-          <article class="rd-card rd-field-card">
-            <div class="rd-media dark-bg rd-field-stage">
-              <img
-                src="WhatsApp Image 2026-12-15 at 13.58.41 (1).jpeg"
-                alt="ULTINOX Hexacopter Live Field Demonstration and Inspection"
-                loading="lazy"
-              />
-              <span class="cad-tag-chip tl dark">HEXA-6 · LIVE</span>
-              <button type="button" class="stage-pop-pill" data-open-holo="15">Inspect Field ↗</button>
+          <article class="tactical-split-card">
+            <div class="tactical-media">
+              <img src="WhatsApp Image 2026-12-15 at 13.58.41 (1).jpeg" alt="ULTINOX Hexacopter Live Field Demonstration" loading="lazy" />
+              <button type="button" class="view-chip" data-open-holo="15">INSPECT ↗</button>
             </div>
-            <div class="rd-content">
-              <span class="section-tag">Enterprise Field Ops</span>
-              <h3 class="card-title">Hexa-Heavy Agricultural &amp; Payload Integration</h3>
-              <p class="card-desc">
-                On-site calibration, telemetry range validation, spraying nozzle testing, and operator onboarding for high-payload multirotors.
-              </p>
-              <a href="#queries" class="btn-card primary">Schedule Field Demo</a>
+            <div class="tactical-copy">
+              <span class="kicker">/// FIELD VALIDATION</span>
+              <h3>HEXA-HEAVY ENTERPRISE OPS</h3>
+              <p>On-site telemetry validation, spray calibration, and operator onboarding for industrial multirotors.</p>
+              <a href="#queries" class="chamfer-btn">BOOK FIELD DEMO</a>
+            </div>
+          </article>
+
+          <article class="tactical-split-card">
+            <div class="tactical-media">
+              <img src="assets/ghibli-flight-field.jpg" alt="Ghibli Aerial Flight Field Illustration" loading="lazy" />
+              <button type="button" class="view-chip" data-open-holo="2">INSPECT ↗</button>
+            </div>
+            <div class="tactical-copy">
+              <span class="kicker">/// SKY HORIZON</span>
+              <h3>GHIBLI FLIGHT VISION</h3>
+              <p>Autonomous multirotors and agile FPV wings soaring above Indian terraced plateaus.</p>
+              <div class="brand-crest-row" data-open-holo="1" role="button" tabindex="0">
+                <img src="WhatsApp Image 2026-12-15 at 13.58.35.jpeg" alt="ULTINOX Studio Crest" />
+                <span>STEEL BLUE #4E7AB8 · SLATE #737574</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="tactical-split-card">
+            <div class="tactical-media">
+              <img src="assets/ghibli-sky-academy.jpg" alt="Ghibli Cliffside Sky Academy Illustration" loading="lazy" />
+              <button type="button" class="view-chip" data-open-holo="3">INSPECT ↗</button>
+            </div>
+            <div class="tactical-copy">
+              <span class="kicker">/// ACADEMY BASE</span>
+              <h3>OPEN-AIR FLIGHT HANGAR</h3>
+              <p>Dedicated ground-school bays, soldering benches, and coastal/plateau flight test corridors.</p>
+              <a href="#archive" class="chamfer-btn">ALL ASSETS ↓</a>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-
-    <!-- ======================================================================
-         COMPLETE VISUAL HARDWARE ARCHIVE (All 14 Folder Assets + Ghibli Art)
-         ====================================================================== -->
-    <section class="section" id="archive">
+    <!-- ====================================================================
+         SECTION 6: #archive — COMPLETE HARDWARE & VISUAL MATRIX
+         ==================================================================== -->
+    <section class="section-band" id="archive">
       <div class="container">
-        <div class="section-header">
+        <div class="band-head">
           <div>
-            <span class="section-tag">06 · Complete Visual Matrix</span>
-            <h2 class="section-title">All Hardware, Flight &amp; Brand Assets</h2>
-            <p class="section-desc">
-              Click any tile to inspect full-resolution imagery across our logos, airframes, DIY benches, and field operations.
-            </p>
+            <span class="kicker">/// VISUAL TELEMETRY MATRIX</span>
+            <h2 class="step-heading">ALL HARDWARE &amp; CONCEPT ASSETS.</h2>
           </div>
         </div>
-
         <div class="archive-grid" id="archiveGrid"></div>
       </div>
     </section>
 
-
-    <!-- ======================================================================
-         QUERIES & CONSULTATION DESK
-         ====================================================================== -->
-    <section class="section" id="queries">
+    <!-- ====================================================================
+         SECTION 7: #status — ENGINEERING PROGRESS (BLACKVOLT NOW / NEXT)
+         ==================================================================== -->
+    <section class="section-band" id="status">
       <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="section-tag">07 · Queries &amp; Dispatch</span>
-            <h2 class="section-title">Connect with ULTINOX Engineering</h2>
-            <p class="section-desc">
-              Select your enquiry track—General, R&amp;D Solutions, Training, Sales, or Other—for direct routing to our technical desk.
-            </p>
+        <span class="kicker">/// DEVELOPMENT</span>
+        <h2 class="step-heading" style="margin-bottom:34px;">ENGINEERING.</h2>
+
+        <div class="status-split">
+          <div class="status-col">
+            <div class="status-badge">NOW</div>
+            <ul class="status-list">
+              <li>Agricultural &amp; FPV fleet hardware available for direct Indian INR orders &amp; institutional kits.</li>
+              <li>Hands-on quadcopter, fixed-wing, and FPV immersion weekend batches active.</li>
+              <li>Custom CAD-to-field multirotor prototyping &amp; telemetry stack integration underway.</li>
+            </ul>
+          </div>
+          <div class="status-col">
+            <div class="status-badge muted">NEXT</div>
+            <ul class="status-list">
+              <li>Razorpay UPI / card live checkout activation &amp; automated GST invoicing pipeline.</li>
+              <li>Shiprocket lithium-battery compliant pan-India courier dispatch integration.</li>
+              <li>Expanded fleet payload trials &amp; next-cohort pilot training schedules.</li>
+            </ul>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="queries-layout">
-          <div class="info-panel">
-            <h3 class="card-title" style="font-size: 1.25rem; margin-bottom: 10px">
-              Direct Channels &amp; Store Readiness
-            </h3>
-            <p class="card-desc">
-              Configured for Indian INR checkout, Razorpay payment links, Shiprocket surface/air battery-compliant dispatch, and WhatsApp Click-to-Chat support.
-            </p>
-            <div class="channel-list">
-              <div class="channel-item">
-                <div>
-                  <strong>WhatsApp Click-to-Chat</strong>
-                  <div style="font-size: 0.8rem; color: var(--text-muted)">Instant quote &amp; workshop batch help</div>
-                </div>
-                <a
-                  href="https://wa.me/?text=Hi%20ULTINOX%20Team%2C%20I%20have%20an%20enquiry."
-                  target="_blank"
-                  rel="noopener"
-                  class="btn-pill-sm"
-                >
-                  Open Chat →
-                </a>
+    <!-- ====================================================================
+         SECTION 8: #queries — BLACKVOLT-STYLE TECHNICAL CONTACT & FORM
+         ==================================================================== -->
+    <section class="section-band" id="queries">
+      <div class="container">
+        <div class="contact-split">
+          <div>
+            <span class="kicker">/// CONTACT</span>
+            <h2 class="step-heading">START WITH A<br />TECHNICAL<br />CONVERSATION.</h2>
+
+            <div class="contact-table">
+              <div class="contact-row">
+                <span>CHANNEL</span>
+                <a href="https://wa.me/?text=Hi%20ULTINOX%20Team%2C%20I%20have%20an%20enquiry." target="_blank" rel="noopener">WhatsApp Click-to-Chat ↗</a>
               </div>
-              <div class="channel-item">
-                <div>
-                  <strong>Official Desk Routing</strong>
-                  <div style="font-size: 0.8rem; color: var(--text-muted)">Sales · R&amp;D · Training · Support</div>
-                </div>
-                <span class="brand-status" style="display: inline-flex">India · IST</span>
+              <div class="contact-row">
+                <span>CHECKOUT</span>
+                <span>Razorpay INR Pay Links &amp; UPI</span>
               </div>
-              <div class="channel-item">
-                <div>
-                  <strong>Compliance &amp; Safety</strong>
-                  <div style="font-size: 0.8rem; color: var(--text-muted)">
-                    Course training follows structured safety &amp; local regulatory guidance.
-                  </div>
-                </div>
+              <div class="contact-row">
+                <span>TRACKS</span>
+                <span>General · R&amp;D · Training · Sales · Other</span>
+              </div>
+              <div class="contact-row">
+                <span>REGION</span>
+                <span>India · Pan-India Dispatch</span>
               </div>
             </div>
           </div>
 
-          <form class="query-form-card" id="queryForm">
+          <form class="query-panel" id="queryForm">
             <div class="form-grid two">
               <div class="field">
-                <label for="qType">Enquiry Type</label>
+                <label for="qType">ENQUIRY TRACK</label>
                 <select id="qType" required>
                   <option value="General">General</option>
                   <option value="R&D Solutions">R&amp;D Solutions</option>
@@ -569,103 +576,49 @@
                 </select>
               </div>
               <div class="field">
-                <label for="qName">Full Name</label>
+                <label for="qName">FULL NAME</label>
                 <input id="qName" required placeholder="Your name" />
               </div>
             </div>
 
-            <div class="form-grid two" style="margin-top: 14px">
+            <div class="form-grid two" style="margin-top:14px;">
               <div class="field">
-                <label for="qEmail">Email Address</label>
+                <label for="qEmail">EMAIL</label>
                 <input id="qEmail" type="email" required placeholder="you@company.in" />
               </div>
               <div class="field">
-                <label for="qPhone">Phone / WhatsApp</label>
+                <label for="qPhone">PHONE / WHATSAPP</label>
                 <input id="qPhone" type="tel" required placeholder="+91 9XXXXXXXXX" />
               </div>
             </div>
 
-            <div class="field" style="margin-top: 14px">
-              <label for="qMsg">Project, Drone Model, or Batch Details</label>
-              <textarea
-                id="qMsg"
-                rows="4"
-                required
-                placeholder="Share payload needs, FPV/DIY kit SKU, or preferred workshop batch..."
-              ></textarea>
+            <div class="field" style="margin-top:14px;">
+              <label for="qMsg">MISSION OR HARDWARE DETAILS</label>
+              <textarea id="qMsg" rows="4" required placeholder="Share payload specs, drone SKU, or workshop batch..."></textarea>
             </div>
 
-            <label class="consent-row" style="margin: 14px 0 18px">
+            <label class="consent-row" style="margin:14px 0 18px;">
               <input type="checkbox" required />
-              <span>
-                I consent to ULTINOX processing my enquiry details to respond to this request (DPDP Act consent).
-              </span>
+              <span>I consent to ULTINOX processing my enquiry details to respond (DPDP Act consent).</span>
             </label>
 
-            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center">
-              Transmit Enquiry Ticket
-            </button>
-
-            <div
-              id="queryConfirmation"
-              hidden
-              style="
-                margin-top: 14px;
-                padding: 12px 14px;
-                border-radius: 12px;
-                background: rgba(78, 122, 184, 0.2);
-                border: 1px solid var(--brand-blue-light);
-                font-size: 0.86rem;
-              "
-            ></div>
+            <button type="submit" class="chamfer-btn primary" style="width:100%;justify-content:center;">TRANSMIT ENQUIRY →</button>
+            <div id="queryConfirmation" class="query-confirm" hidden></div>
           </form>
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- ======================================================================
-       FOOTER
-       ====================================================================== -->
   <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <img
-            src="WhatsApp Image 2026-12-15 at 13.58.36.jpeg"
-            alt="ULTINOX Innovating Mobility"
-            style="height: 44px; width: auto; margin-bottom: 12px"
-          />
-          <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 34ch; margin: 0">
-            Innovating aerial mobility through agricultural multirotors, FPV drones, fixed-wing trainers, and hands-on engineering workshops.
-          </p>
-        </div>
-
-        <div>
-          <strong style="display: block; margin-bottom: 10px">Navigation</strong>
-          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--text-secondary)">
-            <a href="#hangar">3D Hangar Catalogue</a>
-            <a href="#workshops">Upcoming Workshops</a>
-            <a href="#rd-solutions">R&amp;D Solutions</a>
-            <a href="#queries">Queries Desk</a>
-          </div>
-        </div>
-
-        <div>
-          <strong style="display: block; margin-bottom: 10px">Policies &amp; Compliance</strong>
-          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; color: var(--text-muted)">
-            <span>Privacy &amp; DPDP Consent Framework</span>
-            <span>Terms, Refunds &amp; Warranty Policy</span>
-            <span>LiPo Battery Courier &amp; Shipping Rules</span>
-            <span>Razorpay INR Gateway Ready</span>
-          </div>
-        </div>
+    <div class="container footer-bar">
+      <div class="footer-brand">
+        <img src="WhatsApp Image 2026-12-15 at 13.58.36.jpeg" alt="ULTINOX Innovating Mobility" style="height:36px;width:auto;" />
+        <span>Autonomous aerial systems, FPV platforms, and flight engineering labs — engineered in India.</span>
       </div>
-
-      <div class="footer-bottom">
-        <span>© 2026 ULTINOX — Innovating Mobility. All rights reserved.</span>
-        <span>Brand Palette: #4e7ab8 · #737574 · Pure White</span>
+      <div class="footer-meta">
+        <span>© 2026 ULTINOX · Innovating Mobility</span>
+        <span>Privacy · Terms · LiPo Shipping Rules</span>
       </div>
     </div>
   </footer>
@@ -680,6 +633,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="vendor/three.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

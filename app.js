@@ -1,1115 +1,212 @@
 /* ==========================================================================
-   ULTINOX — 3D Futuristic Aerospace Engine & Interactive Storefront
-   Zero-dependency, <25KB, 60fps 3D projection + reduced-motion fallback
+   ULTINOX — BlackVolt-Inspired 3D Three.js Experience + Ghibli Fly-By Intro
    ========================================================================== */
 
-(function () {
-  'use strict';
+(() => {
+  "use strict";
 
-  // Complete dataset mapping ALL 14 workspace assets + Ghibli sky art
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Complete verified asset registry (14 workspace JPEGs + 8 Ghibli assets)
+  const ASSETS = [
+    { id: 0, title: "ULTINOX Dark Brand Emblem", tag: "BRAND CORE", src: "WhatsApp Image 2026-12-15 at 13.58.36.jpeg", contain: true },
+    { id: 1, title: "ULTINOX Studio Crest", tag: "PALETTE #4E7AB8", src: "WhatsApp Image 2026-12-15 at 13.58.35.jpeg", contain: true },
+    { id: 2, title: "Ghibli Open-Sky Flight Field", tag: "CONCEPT ART", src: "assets/ghibli-flight-field.jpg", contain: false },
+    { id: 3, title: "Ghibli Cliffside Sky Academy", tag: "CONCEPT ART", src: "assets/ghibli-sky-academy.jpg", contain: false },
+    { id: 4, title: "ULTINOX Agri-Pulse X4", tag: "AGRICULTURAL", src: "WhatsApp Image 2026-12-15 at 13.58.37.jpeg", contain: true },
+    { id: 5, title: "ULTINOX Apex-5 Carbon FPV", tag: "FPV FREESTYLE", src: "WhatsApp Image 2026-12-15 at 13.58.37 (1).jpeg", contain: true },
+    { id: 6, title: "ULTINOX Freestyle Pro HD", tag: "DIGITAL HD FPV", src: "WhatsApp Image 2026-12-15 at 13.58.38 (1).jpeg", contain: true },
+    { id: 7, title: "ULTINOX Falcon-35 Jet", tag: "FIXED WING", src: "WhatsApp Image 2026-12-15 at 13.58.39 (2).jpeg", contain: false },
+    { id: 8, title: "ULTINOX AeroTrainer Mk-I", tag: "RC TRAINER", src: "WhatsApp Image 2026-12-15 at 13.58.40.jpeg", contain: true },
+    { id: 9, title: "ULTINOX F450 DIY Kit", tag: "DIY BUILD KIT", src: "WhatsApp Image 2026-12-15 at 13.58.39 (1).jpeg", contain: true },
+    { id: 10, title: "Quadcopter Fundamentals Lab", tag: "WORKSHOP", src: "WhatsApp Image 2026-12-15 at 13.58.40 (1).jpeg", contain: false },
+    { id: 11, title: "Fixed-Wing Aero Bootcamp", tag: "WORKSHOP", src: "WhatsApp Image 2026-12-15 at 13.58.41.jpeg", contain: false },
+    { id: 12, title: "Fixed-Wing Isometric CAD Twin", tag: "CAD R&D", src: "WhatsApp Image 2026-12-15 at 13.58.38.jpeg", contain: true },
+    { id: 13, title: "FPV Goggle Immersion Cohort", tag: "WORKSHOP", src: "WhatsApp Image 2026-12-15 at 13.58.39.jpeg", contain: false },
+    { id: 14, title: "Aerial Mechanics & Avionics Lab", tag: "WORKSHOP", src: "WhatsApp Image 2026-12-15 at 13.58.37 (2).jpeg", contain: false },
+    { id: 15, title: "Hexa-Heavy Field Demonstration", tag: "ENTERPRISE OPS", src: "WhatsApp Image 2026-12-15 at 13.58.41 (1).jpeg", contain: false },
+    { id: 16, title: "Ghibli Fixed-Wing Concept", tag: "GHIBLI STUDY", src: "assets/ghibli-craft-cad.jpg", contain: false },
+    { id: 17, title: "Ghibli AeroTrainer Concept", tag: "GHIBLI STUDY", src: "assets/ghibli-craft-trainer.jpg", contain: false },
+    { id: 18, title: "Ghibli Freestyle HD Concept", tag: "GHIBLI STUDY", src: "assets/ghibli-craft-fpv.jpg", contain: false }
+  ];
+
   const PRODUCTS = [
     {
-      id: 'agri-pulse-x4',
-      sku: 'ULT-AG-X4',
-      name: 'ULTINOX Agri-Pulse X4',
-      category: 'Agricultural',
+      sku: "ULT-AG-X4",
+      name: "ULTINOX Agri-Pulse X4",
+      category: "Agricultural",
       price: 185000,
-      image: 'WhatsApp Image 2026-12-15 at 13.58.37.jpeg',
-      darkBg: false,
-      mode3d: 'quad',
-      badge: 'Precision Agri',
-      short: '10L autonomous spraying quadcopter with four high-pressure green mist nozzles and rugged carbon boom arms.',
-      specs: {
-        'Payload Tank': '10 Litres Quick-Swap',
-        'Spray Width': '4.5 – 6.0 m Swath',
-        'Flight Time': '18–22 min (Loaded)',
-        'Navigation': 'GNSS + Terrain Radar',
-        'Frame': 'Foldable Carbon-Alloy'
-      },
-      telemetry: { alt: '12.4 m', rpm: '6,420', batt: '94%', link: '2.4/5.8G' }
+      image: "WhatsApp Image 2026-12-15 at 13.58.37.jpeg",
+      contain: true,
+      summary: "10L autonomous agricultural spraying quadcopter with foldable carbon booms and terrain radar.",
+      specs: { Payload: "10 Litre Tank", Endurance: "22 min loaded", Span: "1,480 mm", Telemetry: "2.4 / 5.8 GHz Dual" }
     },
     {
-      id: 'apex-5-fpv',
-      sku: 'ULT-FPV-05',
-      name: 'ULTINOX Apex-5 Carbon FPV',
-      category: 'FPV',
-      price: 34900,
-      image: 'WhatsApp Image 2026-12-15 at 13.58.37 (1).jpeg',
-      darkBg: false,
-      mode3d: 'fpv',
-      badge: 'FPV Racer',
-      short: 'True-X 5-inch carbon freestyle airframe powered by 2207E 1960KV brushless motors and 5.8GHz RHCP antenna.',
-      specs: {
-        'Motors': '2207E 1960KV Brushless',
-        'VTX Link': '5.8GHz RHCP Long-Range',
-        'Battery': '6S XT60 High-Discharge',
-        'Top Speed': '145+ km/h',
-        'Weight': '385 g (Dry)'
-      },
-      telemetry: { alt: '48.2 m', rpm: '24,800', batt: '88%', link: '5.8G HD' }
+      sku: "ULT-FPV-AP5",
+      name: "ULTINOX Apex-5 Carbon FPV",
+      category: "FPV",
+      price: 29500,
+      image: "WhatsApp Image 2026-12-15 at 13.58.37 (1).jpeg",
+      contain: true,
+      summary: "5-inch T700 carbon freestyle frame with F7 stack, 55A 4-in-1 ESC, and low-latency VTX.",
+      specs: { Class: "5-inch Freestyle", Stack: "F7 + 55A BLHeli32", Motors: "2207 1950KV", Battery: "6S 1300mAh LiPo" }
     },
     {
-      id: 'freestyle-pro-hd',
-      sku: 'ULT-FPV-HD',
-      name: 'ULTINOX Freestyle Pro HD',
-      category: 'FPV',
-      price: 42500,
-      image: 'WhatsApp Image 2026-12-15 at 13.58.38 (1).jpeg',
-      darkBg: true,
-      mode3d: 'fpv',
-      badge: 'Cine-FPV',
-      short: 'Custom-tuned freestyle quadcopter featuring tri-blade aero props, shock-mounted 4K action cam cage, and low-latency VTX.',
-      specs: {
-        'Camera Mount': '4K Action Cam + Micro FPV',
-        'Propellers': '5.1" Tri-Blade Polycarbonate',
-        'ESC Stack': '55A 4-in-1 BLHeli32',
-        'Range': 'Up to 3.5 km LOS/FPV',
-        'Tune': 'Custom ULTINOX PID Profile'
-      },
-      telemetry: { alt: '31.7 m', rpm: '21,150', batt: '91%', link: '5.8G Pro' }
+      sku: "ULT-FPV-HD3",
+      name: "ULTINOX Freestyle Pro HD",
+      category: "FPV",
+      price: 44000,
+      image: "WhatsApp Image 2026-12-15 at 13.58.38 (1).jpeg",
+      contain: true,
+      summary: "Digital 1080p HD cine-freestyle quad tuned for zero-jello aerial cinematography.",
+      specs: { Video: "1080p 120fps Digital", Range: "4.2 km LOS", Mount: "Action Cam CNC", Weight: "640 g AUW" }
     },
     {
-      id: 'falcon-35-jet',
-      sku: 'ULT-RC-F35',
-      name: 'ULTINOX Falcon-35 Brushless Jet',
-      category: 'RC Aircraft',
+      sku: "ULT-RC-F35",
+      name: "ULTINOX Falcon-35 Jet",
+      category: "RC Aircraft",
+      price: 16500,
+      image: "WhatsApp Image 2026-12-15 at 13.58.39 (2).jpeg",
+      contain: false,
+      summary: "Twin-vertical-stabilizer delta sport jet airframe built for high-speed park and runway flights.",
+      specs: { Airframe: "Reinforced EPO", Thrust: "EDF / Pusher Prop", Wingspan: "920 mm", Control: "Elevon + Rudder" }
+    },
+    {
+      sku: "ULT-RC-AT1",
+      name: "ULTINOX AeroTrainer Mk-I",
+      category: "RC Aircraft",
+      price: 13800,
+      image: "WhatsApp Image 2026-12-15 at 13.58.40.jpeg",
+      contain: true,
+      summary: "High-wing dihedral RC trainer engineered for first-flight stability and college aero clubs.",
+      specs: { Configuration: "High-Wing Dihedral", Wingspan: "1,180 mm", Receiver: "6-Ch 2.4 GHz", Repair: "Modular Pod" }
+    },
+    {
+      sku: "ULT-DIY-F450",
+      name: "ULTINOX F450 STEM DIY Kit",
+      category: "DIY Kits",
       price: 14900,
-      image: 'WhatsApp Image 2026-12-15 at 13.58.39 (2).jpeg',
-      darkBg: false,
-      mode3d: 'fixedwing',
-      badge: 'RC Jet',
-      short: 'Aerodynamic twin-tail brushless fighter-style RC aircraft bundle with 2.4GHz controller and dual modular LiPo packs.',
-      specs: {
-        'Propulsion': 'High-Thrust Brushless Motor',
-        'Controller': '2.4GHz Dual-Stick TX Included',
-        'Batteries': '2x Modular LiPo + USB Charger',
-        'Airframe': 'Impact-Resistant EPP Foam',
-        'Stabilization': '6-Axis Gyro Assist'
-      },
-      telemetry: { alt: '64.0 m', rpm: '18,900', batt: '96%', link: '2.4GHz' }
-    },
-    {
-      id: 'aerotrainer-mk1',
-      sku: 'ULT-RC-TR1',
-      name: 'ULTINOX AeroTrainer Mk-I',
-      category: 'RC Aircraft',
-      price: 11500,
-      image: 'WhatsApp Image 2026-12-15 at 13.58.40.jpeg',
-      darkBg: true,
-      mode3d: 'fixedwing',
-      badge: 'Trainer Plane',
-      short: 'High-visibility orange & white fixed-wing trainer engineered for stable landings, aerodynamics study, and smooth glide.',
-      specs: {
-        'Wingspan': '1,180 mm High-Wing Dihedral',
-        'Landing Gear': 'Tricycle Alloy Strut + Tailwheel',
-        'Propeller': 'Front Tractor 9x6 Aero',
-        'Skill Level': 'Beginner to Intermediate',
-        'Control': '4-Channel Aileron/Elev/Rudder/Thr'
-      },
-      telemetry: { alt: '52.5 m', rpm: '9,840', batt: '92%', link: '2.4GHz' }
-    },
-    {
-      id: 'f450-diy-kit',
-      sku: 'ULT-DIY-450',
-      name: 'ULTINOX F450 Modular DIY Kit',
-      category: 'DIY Kits',
-      price: 16800,
-      image: 'WhatsApp Image 2026-12-15 at 13.58.39 (1).jpeg',
-      darkBg: false,
-      mode3d: 'quad',
-      badge: 'DIY Builder',
-      short: '450mm high-visibility red/white truss frame with gold brushless outrunners, tall landing skids, and open-source FC bay.',
-      specs: {
-        'Wheelbase': '450 mm Glass-Fiber Truss',
-        'Motors': '4x 1000KV Gold Outrunners',
-        'Flight Stack': 'Open-Source Telemetry Ready',
-        'Power Board': 'Integrated PCB Distribution',
-        'Ideal For': 'Engineering Labs & Workshops'
-      },
-      telemetry: { alt: '15.0 m', rpm: '7,850', batt: '98%', link: 'Telemetry' }
+      image: "WhatsApp Image 2026-12-15 at 13.58.39 (1).jpeg",
+      contain: true,
+      summary: "Complete solder-and-fly 450mm quadcopter education kit with Pixhawk-class FC and GPS mast.",
+      specs: { Frame: "450 mm Glass-Nylon", Controller: "STM32 + GPS", Kit: "Motors, ESC, Frame", Battery: "3S / 4S Ready" }
     }
   ];
 
   const WORKSHOPS = [
     {
-      id: 'ws-quad-diy',
-      title: 'Basic Quad Drone & DIY Assembly Lab',
-      batch: 'Batch #UX-01 · Weekend Intensive',
-      fee: 6500,
-      seatsLeft: 7,
-      duration: '2 Days (14 Hours)',
-      image: 'WhatsApp Image 2026-12-15 at 13.58.40 (1).jpeg',
-      desc: 'Build, solder, calibrate ESCs, flash flight controller firmware, and test-fly your F450 quadcopter hands-on.'
+      id: "WS-QUAD",
+      title: "Quadcopter Build & PID Tuning",
+      fee: 2499,
+      schedule: "Sat–Sun · 2 Days",
+      image: "WhatsApp Image 2026-12-15 at 13.58.40 (1).jpeg",
+      summary: "Assemble an F450 quadcopter from bare frame to hover calibration and failsafe checks."
     },
     {
-      id: 'ws-rc-fixed',
-      title: 'RC Fixed-Wing Scratch-Build & Trim',
-      batch: 'Batch #UX-02 · Aerodynamics Track',
-      fee: 5900,
-      seatsLeft: 9,
-      duration: '2 Days (12 Hours)',
-      image: 'WhatsApp Image 2026-12-15 at 13.58.41.jpeg',
-      desc: 'Master wing-loading, center-of-gravity balancing, control-surface throws, and maiden runway flight trimming.'
+      id: "WS-WING",
+      title: "Fixed-Wing Aero & Glider Lab",
+      fee: 1999,
+      schedule: "Weekend Cohort",
+      image: "WhatsApp Image 2026-12-15 at 13.58.41.jpeg",
+      summary: "Airfoil lift curves, CG balancing, servo throw geometry, and guided runway maiden flights."
     },
     {
-      id: 'ws-fpv-ops',
-      title: 'FPV Goggle Immersion & Telemetry Ops',
-      batch: 'Batch #UX-03 · High-Agility Track',
-      fee: 8500,
-      seatsLeft: 5,
-      duration: '3 Days (18 Hours)',
-      image: 'WhatsApp Image 2026-12-15 at 13.58.39.jpeg',
-      desc: 'Train on simulator + live outdoor FPV goggles with 5.8GHz link management, spotter protocol, and acro rates.'
+      id: "WS-FPV",
+      title: "FPV Goggle Immersion Bootcamp",
+      fee: 2999,
+      schedule: "3-Day Intensive",
+      image: "WhatsApp Image 2026-12-15 at 13.58.39.jpeg",
+      summary: "Acro mode progression from velocity simulator to live HD goggle gate slaloms."
     },
     {
-      id: 'ws-pilot-cohort',
-      title: 'Outdoor Drone Pilot Training Program',
-      batch: 'Batch #UX-04 · Field Flight Cohort',
-      fee: 14500,
-      seatsLeft: 6,
-      duration: '5 Days · Field Ground & Air',
-      image: 'WhatsApp Image 2026-12-15 at 13.58.37 (2).jpeg',
-      desc: 'Structured ground school, pre-flight safety checklists, line-of-sight multirotor maneuvers, and field ops.'
+      id: "WS-AVIONICS",
+      title: "Avionics & Spray Ops Certification",
+      fee: 3499,
+      schedule: "Next Batch Open",
+      image: "WhatsApp Image 2026-12-15 at 13.58.37 (2).jpeg",
+      summary: "Brushless bench testing, 6S LiPo handling rules, telemetry debugging, and field checklists."
     }
   ];
 
-  const ALL_GALLERY_ITEMS = [
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.36.jpeg', title: 'ULTINOX Brand Emblem (Stealth Dark)', tag: 'Brand Identity', contain: true, dark: true },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.35.jpeg', title: 'ULTINOX Brand Emblem (Studio Light)', tag: 'Brand Identity', contain: true, dark: false },
-    { src: 'assets/ghibli-flight-field.jpg', title: 'Ghibli Sky-Field Flight Horizon (AI Art)', tag: 'Ghibli Sky Art', contain: false, dark: true },
-    { src: 'assets/ghibli-sky-academy.jpg', title: 'Ghibli Cliffside Sky Academy (AI Art)', tag: 'Ghibli Sky Art', contain: false, dark: true },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.37.jpeg', title: 'Agri-Pulse X4 Spraying Quad', tag: 'Agricultural Fleet', productId: 'agri-pulse-x4', contain: true, dark: false },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.37 (1).jpeg', title: 'Apex-5 Carbon FPV Racer', tag: 'FPV Fleet', productId: 'apex-5-fpv', contain: true, dark: false },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.38 (1).jpeg', title: 'Freestyle Pro HD Custom Quad', tag: 'FPV Fleet', productId: 'freestyle-pro-hd', contain: false, dark: true },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.39 (2).jpeg', title: 'Falcon-35 Brushless RC Jet', tag: 'RC Aircraft', productId: 'falcon-35-jet', contain: true, dark: false },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.40.jpeg', title: 'AeroTrainer Mk-I Outdoor Field', tag: 'RC Aircraft', productId: 'aerotrainer-mk1', contain: false, dark: true },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.39 (1).jpeg', title: 'F450 Red/White Frame Hardware', tag: 'DIY Kit', productId: 'f450-diy-kit', contain: true, dark: false },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.40 (1).jpeg', title: 'Hands-On Quad Bench Assembly', tag: 'Workshop Lab', contain: false, dark: true },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.41.jpeg', title: 'RC Fixed-Wing DIY Workshop', tag: 'Workshop Lab', contain: false, dark: true },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.38.jpeg', title: 'Fixed-Wing Isometric CAD Twin', tag: 'R&D CAD Twin', contain: true, dark: false },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.39.jpeg', title: 'FPV Goggle Field Flight Ops', tag: 'Flight Academy', contain: false, dark: true },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.37 (2).jpeg', title: 'Pilot Training Field Cohort', tag: 'Flight Academy', contain: false, dark: true },
-    { src: 'WhatsApp Image 2026-12-15 at 13.58.41 (1).jpeg', title: 'Hexa-Heavy Enterprise Field R&D', tag: 'Enterprise R&D', contain: false, dark: true },
-    { src: 'assets/ghibli-craft-cad.jpg', title: 'Ghibli Fixed-Wing Prototype (Intro Art)', tag: 'Ghibli Sky Art', contain: false, dark: true },
-    { src: 'assets/ghibli-craft-trainer.jpg', title: 'Ghibli AeroTrainer Mk-I (Intro Art)', tag: 'Ghibli Sky Art', contain: false, dark: true },
-    { src: 'assets/ghibli-craft-fpv.jpg', title: 'Ghibli Freestyle Pro HD FPV (Intro Art)', tag: 'Ghibli Sky Art', contain: false, dark: true }
-  ];
+  const formatINR = (num) => "₹" + Number(num).toLocaleString("en-IN");
 
-  const state = {
-    activeFilter: 'All',
-    activeHeroIdx: 0,
-    cart: [],
-    ecoMode: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    ghibliBoost: false,
-    vehicleMode: 'quad',
-    archiveMode: 'grid',
-    orbitAngle: 0,
-    orbitAuto: true,
-    lightboxIdx: 0,
-    lightboxAutoTimer: null
-  };
+  // State
+  const cart = [];
+  let onRevealStarted = null;
+  let webglLoopsStarted = false;
 
-  // INR Currency Formatter
-  const formatINR = (num) =>
-    new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      maximumFractionDigits: 0
-    }).format(num);
+  // Helpers
+  const $ = (id) => document.getElementById(id);
 
-  // Toast helper
-  let toastTimer = null;
   function showToast(msg) {
-    const el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 3800);
+    const t = $("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 2600);
   }
 
-  /* ========================================================================
-     1. TOPBAR & HAMBURGER SIDE MENU
-     ======================================================================== */
-  function initDrawer() {
-    const topbar = document.getElementById('topbar');
-    const openBtn = document.getElementById('hamburgerBtn');
-    const closeBtn = document.getElementById('drawerCloseBtn');
-    const drawer = document.getElementById('sideDrawer');
-    const backdrop = document.getElementById('drawerBackdrop');
-
-    function setOpen(open) {
-      drawer.classList.toggle('open', open);
-      backdrop.classList.toggle('open', open);
-      drawer.setAttribute('aria-hidden', String(!open));
-      openBtn.setAttribute('aria-expanded', String(open));
-      if (open) closeBtn.focus();
-    }
-
-    openBtn.addEventListener('click', () => setOpen(true));
-    closeBtn.addEventListener('click', () => setOpen(false));
-    backdrop.addEventListener('click', () => setOpen(false));
-
-    drawer.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => setOpen(false));
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        closeModal();
-      }
-    });
-
-    window.addEventListener(
-      'scroll',
-      () => {
-        topbar.classList.toggle('scrolled', window.scrollY > 24);
-      },
-      { passive: true }
-    );
-  }
-
-  /* ========================================================================
-     2. LIGHTWEIGHT 3D CANVAS ENGINE (Zero External Dependencies)
-     ======================================================================== */
-  function initHero3D() {
-    const canvas = document.getElementById('hero3dCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-
-    let w = 0;
-    let h = 0;
-    let yaw = 0.45;
-    let pitch = 0.36;
-    let targetYaw = 0.45;
-    let targetPitch = 0.36;
-    let dragging = false;
-    let lastX = 0;
-    let lastY = 0;
-    let time = 0;
-    let rafId = null;
-    let heroActive = false;
-
-    const particles = Array.from({ length: 52 }, (_, i) => ({
-      x: ((i * 73) % 100) / 100 * 4.4 - 2.2,
-      y: ((i * 41) % 100) / 100 * 2.4 - 1.2,
-      z: ((i * 29) % 100) / 100 * 4.4 - 2.2,
-      size: 1 + (i % 3) * 0.8,
-      speed: 0.002 + (i % 5) * 0.0008
-    }));
-
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = canvas.clientWidth;
-      h = canvas.clientHeight;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!heroActive || state.ecoMode) renderFrame(true);
-    }
-
-    canvas.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch') return;
-      dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-    });
-    window.addEventListener('pointerup', () => {
-      dragging = false;
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (state.ecoMode || !heroActive || e.pointerType === 'touch') return;
-      if (dragging) {
-        targetYaw += (e.clientX - lastX) * 0.007;
-        targetPitch = Math.max(-0.5, Math.min(0.9, targetPitch + (e.clientY - lastY) * 0.006));
-        lastX = e.clientX;
-        lastY = e.clientY;
-      } else {
-        const nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 0.32;
-        const ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 0.2;
-        targetYaw += (nx - (targetYaw % 0.6)) * 0.012;
-        targetPitch = 0.34 + ny;
-      }
-    });
-
-    function project(x, y, z) {
-      const cy = Math.cos(yaw);
-      const sy = Math.sin(yaw);
-      const cp = Math.cos(pitch);
-      const sp = Math.sin(pitch);
-
-      // Rotate Y
-      const x1 = x * cy - z * sy;
-      const z1 = x * sy + z * cy;
-      // Rotate X
-      const y2 = y * cp - z1 * sp;
-      const z2 = y * sp + z1 * cp;
-
-      const fov = Math.min(w, h) * 0.72;
-      const dist = 3.8 + z2;
-      if (dist <= 0.2) return null;
-      const scale = fov / dist;
-      const centerX = w >= 980 ? w * 0.52 : w * 0.5;
-      const centerY = h * 0.52;
-      return {
-        x: centerX + x1 * scale,
-        y: centerY + y2 * scale,
-        scale,
-        depth: z2
-      };
-    }
-
-    function drawLine3D(a, b, color, width = 1.4, dash = null) {
-      const pa = project(a[0], a[1], a[2]);
-      const pb = project(b[0], b[1], b[2]);
-      if (!pa || !pb) return;
-      ctx.save();
-      ctx.beginPath();
-      if (dash) ctx.setLineDash(dash);
-      ctx.moveTo(pa.x, pa.y);
-      ctx.lineTo(pb.x, pb.y);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawRotorDisc(cx, cy, cz, r, spinAngle, color) {
-      const steps = 16;
-      ctx.save();
-      ctx.beginPath();
-      for (let i = 0; i <= steps; i++) {
-        const a = (i / steps) * Math.PI * 2;
-        const p = project(cx + Math.cos(a) * r, cy, cz + Math.sin(a) * r);
-        if (!p) continue;
-        if (i === 0) ctx.moveTo(p.x, p.y);
-        else ctx.lineTo(p.x, p.y);
-      }
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-
-      // Spinning blade vector
-      const bx = Math.cos(spinAngle) * r * 0.92;
-      const bz = Math.sin(spinAngle) * r * 0.92;
-      drawLine3D([cx - bx, cy, cz - bz], [cx + bx, cy, cz + bz], 'rgba(220,232,247,0.85)', 2);
-      ctx.restore();
-    }
-
-    function getThemeColors() {
-      const theme = document.body.dataset.theme || 'aurora';
-      if (theme === 'solar') {
-        return {
-          glow: 'rgba(251, 191, 36, 0.9)',
-          bright: 'rgba(255, 243, 214, 0.96)',
-          accent: 'rgba(244, 63, 94, 0.8)',
-          grid: 'rgba(255, 107, 53, 0.2)',
-          ring1: 'rgba(251, 191, 36, 0.36)',
-          ring2: 'rgba(244, 63, 94, 0.3)',
-          particle: 'rgba(255, 210, 140, 0.58)'
-        };
-      }
-      if (theme === 'steel') {
-        return {
-          glow: 'rgba(120, 162, 220, 0.85)',
-          bright: 'rgba(220, 232, 247, 0.95)',
-          accent: 'rgba(78, 122, 184, 0.72)',
-          grid: 'rgba(78, 122, 184, 0.16)',
-          ring1: 'rgba(120, 162, 220, 0.3)',
-          ring2: 'rgba(115, 117, 116, 0.25)',
-          particle: 'rgba(165, 200, 245, 0.5)'
-        };
-      }
-      return {
-        glow: 'rgba(0, 229, 255, 0.92)',
-        bright: 'rgba(224, 247, 255, 0.96)',
-        accent: 'rgba(139, 92, 246, 0.82)',
-        grid: 'rgba(0, 229, 255, 0.16)',
-        ring1: 'rgba(0, 229, 255, 0.36)',
-        ring2: 'rgba(139, 92, 246, 0.32)',
-        particle: 'rgba(140, 245, 255, 0.58)'
-      };
-    }
-
-    function drawDroneGeometry(mode, t, palette) {
-      const hoverY = Math.sin(t * 2) * 0.06;
-      const glow = palette.glow;
-      const bright = palette.bright;
-      const accent = palette.accent;
-
-      if (mode === 'fixedwing') {
-        // Fuselage
-        drawLine3D([0, hoverY, -1.1], [0, hoverY, 1.0], bright, 2.4);
-        drawLine3D([-0.14, hoverY + 0.08, -0.5], [0.14, hoverY + 0.08, -0.5], glow, 1.6);
-        // Swept main wings
-        drawLine3D([-1.55, hoverY, 0.12], [1.55, hoverY, 0.12], bright, 2.4);
-        drawLine3D([0, hoverY, -0.42], [-1.55, hoverY, 0.12], glow, 1.8);
-        drawLine3D([0, hoverY, -0.42], [1.55, hoverY, 0.12], glow, 1.8);
-        drawLine3D([-1.55, hoverY, 0.12], [-1.35, hoverY, 0.34], accent, 1.4);
-        drawLine3D([1.55, hoverY, 0.12], [1.35, hoverY, 0.34], accent, 1.4);
-        // V-Tail stabilizers
-        drawLine3D([0, hoverY, 0.85], [-0.46, hoverY - 0.34, 1.05], bright, 1.8);
-        drawLine3D([0, hoverY, 0.85], [0.46, hoverY - 0.34, 1.05], bright, 1.8);
-        // Nose prop spinner
-        drawRotorDisc(0, hoverY, -1.12, 0.24, t * 14, 'rgba(120, 162, 220, 0.9)');
-        return;
-      }
-
-      // Multirotor arms (4 for quad/fpv, 6 for hexa)
-      const arms = mode === 'hexa' ? 6 : 4;
-      const armLen = mode === 'fpv' ? 0.92 : 1.15;
-      const rotorR = mode === 'fpv' ? 0.32 : 0.38;
-
-      // Central fuselage wireframe prism
-      const box = [
-        [-0.24, hoverY - 0.08, -0.32],
-        [0.24, hoverY - 0.08, -0.32],
-        [0.24, hoverY - 0.08, 0.32],
-        [-0.24, hoverY - 0.08, 0.32],
-        [-0.24, hoverY + 0.1, -0.32],
-        [0.24, hoverY + 0.1, -0.32],
-        [0.24, hoverY + 0.1, 0.32],
-        [-0.24, hoverY + 0.1, 0.32]
-      ];
-      for (let i = 0; i < 4; i++) {
-        drawLine3D(box[i], box[(i + 1) % 4], bright, 1.6);
-        drawLine3D(box[i + 4], box[((i + 1) % 4) + 4], accent, 1.3);
-        drawLine3D(box[i], box[i + 4], glow, 1.2);
-      }
-
-      for (let i = 0; i < arms; i++) {
-        const angle = (i / arms) * Math.PI * 2 + Math.PI / 4;
-        const ax = Math.cos(angle) * armLen;
-        const az = Math.sin(angle) * armLen;
-        drawLine3D([0, hoverY, 0], [ax, hoverY - 0.04, az], bright, 2.2);
-        // Landing strut
-        drawLine3D([ax * 0.72, hoverY, az * 0.72], [ax * 0.78, hoverY + 0.28, az * 0.78], accent, 1.3);
-        drawRotorDisc(ax, hoverY - 0.08, az, rotorR, t * (i % 2 === 0 ? 12 : -12) + i, glow);
-      }
-    }
-
-    function renderFrame(singleShot = false) {
-      if (!w || !h) return;
-      ctx.clearRect(0, 0, w, h);
-
-      if (!singleShot && !dragging && !state.ecoMode) {
-        targetYaw += 0.0038;
-      }
-      yaw += (targetYaw - yaw) * 0.08;
-      pitch += (targetPitch - pitch) * 0.08;
-      if (!singleShot && !state.ecoMode) time += 0.016;
-
-      const palette = getThemeColors();
-
-      // 3D Floor Horizon Grid
-      const gridRange = 2.4;
-      const step = 0.6;
-      for (let g = -gridRange; g <= gridRange + 0.01; g += step) {
-        drawLine3D([-gridRange, 0.92, g], [gridRange, 0.92, g], palette.grid, 1);
-        drawLine3D([g, 0.92, -gridRange], [g, 0.92, gridRange], palette.grid, 1);
-      }
-
-      // 3D Orbital Telemetry Rings
-      for (let ring = 0; ring < 2; ring++) {
-        const rad = ring === 0 ? 1.75 : 2.15;
-        const segs = 40;
-        for (let i = 0; i < segs; i++) {
-          const a1 = (i / segs) * Math.PI * 2 + time * (ring === 0 ? 0.2 : -0.15);
-          const a2 = ((i + 0.65) / segs) * Math.PI * 2 + time * (ring === 0 ? 0.2 : -0.15);
-          const yOff = ring === 0 ? 0.28 : -0.34;
-          drawLine3D(
-            [Math.cos(a1) * rad, yOff, Math.sin(a1) * rad],
-            [Math.cos(a2) * rad, yOff, Math.sin(a2) * rad],
-            ring === 0 ? palette.ring1 : palette.ring2,
-            1.1
-          );
-        }
-      }
-
-      // Volumetric Particles
-      particles.forEach((pt) => {
-        if (!singleShot && !state.ecoMode) {
-          pt.y -= pt.speed;
-          if (pt.y < -1.3) pt.y = 1.2;
-        }
-        const p = project(pt.x, pt.y, pt.z);
-        if (!p) return;
-        ctx.fillStyle = palette.particle;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, pt.size, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Active 3D Drone Geometry
-      drawDroneGeometry(state.vehicleMode, time, palette);
-
-      if (!singleShot && heroActive && !state.ecoMode) {
-        rafId = requestAnimationFrame(() => renderFrame(false));
-      }
-    }
-
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-
-    window.__startHero3D = function () {
-      heroActive = true;
-      cancelAnimationFrame(rafId);
-      renderFrame(state.ecoMode);
-    };
-
-    window.__redrawHero3D = function () {
-      cancelAnimationFrame(rafId);
-      renderFrame(!heroActive || state.ecoMode);
-    };
-  }
-
-  /* ========================================================================
-     3. HERO HUD STAGE & TELEMETRY SWITCHER
-     ======================================================================== */
-  function initHeroHudStage() {
-    const modeButtons = document.querySelectorAll('.hud-mode-btn');
-    const stageFrame = document.getElementById('hudStageFrame');
-    const stageImg = document.getElementById('hudStageImg');
-    const stageName = document.getElementById('hudVehicleName');
-    const statAlt = document.getElementById('statAlt');
-    const statRpm = document.getElementById('statRpm');
-    const statBatt = document.getElementById('statBatt');
-    const statLink = document.getElementById('statLink');
-
-    const featuredIds = ['agri-pulse-x4', 'apex-5-fpv', 'aerotrainer-mk1', 'f450-diy-kit'];
-
-    function selectHeroProduct(prodId) {
-      const p = PRODUCTS.find((item) => item.id === prodId) || PRODUCTS[0];
-      state.vehicleMode = p.mode3d;
-      stageFrame.classList.toggle('dark-photo', p.darkBg);
-      stageImg.src = p.image;
-      stageImg.alt = p.name;
-      stageName.textContent = `${p.sku} · ${p.name}`;
-      statAlt.textContent = p.telemetry.alt;
-      statRpm.textContent = p.telemetry.rpm;
-      statBatt.textContent = p.telemetry.batt;
-      statLink.textContent = p.telemetry.link;
-
-      modeButtons.forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.product === prodId);
-      });
-      if (state.ecoMode && window.__redrawHero3D) window.__redrawHero3D();
-    }
-
-    modeButtons.forEach((btn) => {
-      btn.addEventListener('click', () => selectHeroProduct(btn.dataset.product));
-    });
-
-    selectHeroProduct(featuredIds[0]);
-
-    const ecoBtn = document.getElementById('ecoModeBtn');
-    const ghibliBtn = document.getElementById('ghibliBoostBtn');
-
-    if (ecoBtn) {
-      if (state.ecoMode) {
-        document.body.classList.add('eco-mode');
-        ecoBtn.textContent = '3D Mode: Eco';
-      }
-      ecoBtn.addEventListener('click', () => {
-        state.ecoMode = !state.ecoMode;
-        document.body.classList.toggle('eco-mode', state.ecoMode);
-        ecoBtn.textContent = state.ecoMode ? '3D Mode: Eco' : '3D Mode: Full';
-        if (window.__redrawHero3D) window.__redrawHero3D();
-        showToast(state.ecoMode ? 'Hero 3D set to Eco static mode.' : 'Hero 3D animation active.');
-      });
-    }
-
-    if (ghibliBtn) {
-      ghibliBtn.addEventListener('click', () => {
-        state.ghibliBoost = !state.ghibliBoost;
-        document.body.classList.toggle('ghibli-boost', state.ghibliBoost);
-        ghibliBtn.textContent = state.ghibliBoost ? 'Sky: Ghibli Vivid' : 'Sky: Stealth';
-      });
-    }
-  }
-
-  /* ========================================================================
-     4. RENDER FLEET CATALOGUE (Static Cards)
-     ======================================================================== */
-  function renderFleet() {
-    const grid = document.getElementById('fleetGrid');
-    const list =
-      state.activeFilter === 'All'
-        ? PRODUCTS
-        : PRODUCTS.filter((p) => p.category === state.activeFilter);
-
-    grid.innerHTML = '';
-    list.forEach((p) => {
-      const card = document.createElement('article');
-      card.className = 'tilt-card';
-      const specEntries = Object.entries(p.specs).slice(0, 3);
-      card.innerHTML = `
-        <div class="card-media ${p.darkBg ? 'photo-full' : ''}">
-          <img src="${p.image}" alt="${p.name}" loading="lazy">
-          <span class="card-badge">${p.badge}</span>
-          <span class="card-sku">${p.sku}</span>
-        </div>
-        <div class="card-body">
-          <div class="card-title-row">
-            <h3 class="card-title">${p.name}</h3>
-            <span class="card-price">${formatINR(p.price)}</span>
-          </div>
-          <p class="card-desc">${p.short}</p>
-          <div class="spec-pills">
-            ${specEntries.map(([k, v]) => `<span>${k}: ${v}</span>`).join('')}
-          </div>
-          <div class="card-actions">
-            <button class="btn-card" data-inspect="${p.id}">3D Spec Inspect</button>
-            <button class="btn-card primary" data-add="${p.id}">Add to Flight Cart</button>
-          </div>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-
-    grid.querySelectorAll('[data-inspect]').forEach((btn) => {
-      btn.addEventListener('click', () => openSpecModal(btn.dataset.inspect));
-    });
-    grid.querySelectorAll('[data-add]').forEach((btn) => {
-      btn.addEventListener('click', () => addToCart(btn.dataset.add));
-    });
-  }
-
-  function initCatalogueFilters() {
-    const hangarBtns = document.querySelectorAll('#hangar .filter-btn');
-    hangarBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.activeFilter = btn.dataset.filter;
-        hangarBtns.forEach((b) => b.classList.toggle('active', b === btn));
-        renderFleet();
-      });
-    });
-    renderFleet();
-  }
-
-  /* ========================================================================
-     5. UPCOMING WORKSHOPS & SEAT RESERVATION
-     ======================================================================== */
-  function renderWorkshops() {
-    const grid = document.getElementById('workshopsGrid');
-    grid.innerHTML = '';
-    const galleryIndexById = {
-      'ws-quad-diy': 10,
-      'ws-rc-fixed': 11,
-      'ws-fpv-ops': 13,
-      'ws-pilot-cohort': 14
-    };
-    WORKSHOPS.forEach((ws) => {
-      const card = document.createElement('article');
-      card.className = 'workshop-card';
-      const gIdx = galleryIndexById[ws.id] ?? 10;
-      card.innerHTML = `
-        <div class="workshop-media">
-          <img src="${ws.image}" alt="${ws.title}" loading="lazy">
-          <span class="seat-pill">${ws.seatsLeft} Seats Open</span>
-          <button type="button" class="stage-pop-pill" data-open-holo="${gIdx}">View Lab ↗</button>
-        </div>
-        <div class="workshop-body">
-          <div class="workshop-meta">
-            <span>${ws.batch}</span>
-            <span>${ws.duration}</span>
-          </div>
-          <h3 class="card-title">${ws.title}</h3>
-          <p class="card-desc">${ws.desc}</p>
-          <div class="card-title-row" style="margin-top:auto;padding-top:8px;align-items:center;">
-            <span class="card-price">${formatINR(ws.fee)}</span>
-            <button class="btn-card primary" data-book-ws="${ws.id}">Reserve Seat</button>
-          </div>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-
-    grid.querySelectorAll('[data-book-ws]').forEach((btn) => {
-      btn.addEventListener('click', () => openWorkshopModal(btn.dataset.bookWs));
-    });
-  }
-
-  /* ========================================================================
-     6. VISUAL ARCHIVE (Static Clean Grid + Modal Triggers)
-     ======================================================================== */
-  function renderArchive() {
-    const grid = document.getElementById('archiveGrid');
-    grid.innerHTML = '';
-    ALL_GALLERY_ITEMS.forEach((item, idx) => {
-      const tile = document.createElement('button');
-      tile.type = 'button';
-      tile.className = `archive-tile ${item.contain ? 'contain' : ''}`;
-      if (item.dark && item.contain) tile.style.background = '#050b16';
-      tile.innerHTML = `
-        <span class="archive-pop-badge">VIEW ↗</span>
-        <img src="${item.src}" alt="${item.title}" loading="lazy">
-        <span class="archive-caption">${String(idx + 1).padStart(2, '0')} · ${item.title}</span>
-      `;
-      tile.addEventListener('click', () => openLightbox(idx));
-      grid.appendChild(tile);
-    });
-  }
-
-  function initImageModalTriggers() {
-    document.addEventListener('click', (e) => {
-      const trigger = e.target.closest('[data-open-holo]');
-      if (!trigger) return;
-      const idx = Number(trigger.dataset.openHolo);
-      if (!Number.isNaN(idx)) openLightbox(idx);
-    });
-  }
-
-  /* ========================================================================
-     7. MODALS (SPEC INSPECTOR, CART CHECKOUT PREVIEW, WORKSHOPS, LIGHTBOX)
-     ======================================================================== */
-  function openModal(html) {
-    const backdrop = document.getElementById('modalBackdrop');
-    const content = document.getElementById('modalContent');
-    content.innerHTML = html;
-    backdrop.classList.add('open');
-  }
-
-  function closeModal() {
-    clearInterval(state.lightboxAutoTimer);
-    state.lightboxAutoTimer = null;
-    const backdrop = document.getElementById('modalBackdrop');
-    if (backdrop) backdrop.classList.remove('open');
-  }
-
-  function openSpecModal(prodId) {
-    const p = PRODUCTS.find((item) => item.id === prodId);
-    if (!p) return;
-    const waText = encodeURIComponent(`Hi ULTINOX Team, I would like to enquire/order ${p.name} (${p.sku}) listed at ${formatINR(p.price)}.`);
-    openModal(`
-      <span class="section-tag">${p.sku} · ${p.category}</span>
-      <h2 class="section-title" style="font-size:1.6rem;margin-bottom:14px;">${p.name}</h2>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;align-items:center;">
-        <div class="hud-stage-frame ${p.darkBg ? 'dark-photo' : ''}" style="aspect-ratio:4/3;">
-          <img src="${p.image}" alt="${p.name}">
-        </div>
-        <div>
-          <p class="card-desc" style="margin-bottom:14px;">${p.short}</p>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
-            ${Object.entries(p.specs)
-              .map(
-                ([k, v]) =>
-                  `<div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:0.84rem;"><span style="color:var(--text-muted);">${k}</span><strong>${v}</strong></div>`
-              )
-              .join('')}
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
-            <span style="font-size:0.84rem;color:var(--text-muted);">Indicative Price (INR)</span>
-            <strong style="font-family:var(--font-display);font-size:1.4rem;color:var(--brand-blue-light);">${formatINR(p.price)}</strong>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <button class="btn-primary" id="modalAddCartBtn">Add to Flight Cart</button>
-            <a class="btn-ghost" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">Order via WhatsApp</a>
-          </div>
-        </div>
-      </div>
-    `);
-    document.getElementById('modalAddCartBtn').addEventListener('click', () => {
-      addToCart(p.id);
-      closeModal();
-    });
-  }
-
-  function addToCart(prodId) {
-    const p = PRODUCTS.find((item) => item.id === prodId);
-    if (!p) return;
-    const existing = state.cart.find((c) => c.id === p.id);
-    if (existing) existing.qty += 1;
-    else state.cart.push({ id: p.id, name: p.name, sku: p.sku, price: p.price, qty: 1 });
-    updateCartBadge();
-    showToast(`${p.name} added to your Flight Cart.`);
-  }
-
-  function updateCartBadge() {
-    const count = state.cart.reduce((sum, item) => sum + item.qty, 0);
-    document.getElementById('cartCount').textContent = String(count);
-  }
-
-  function openCartModal() {
-    const total = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-    const body =
-      state.cart.length === 0
-        ? `<p class="card-desc">Your flight cart is empty. Explore the 3D Hangar to add drones, FPV builds, or DIY kits.</p>`
-        : `
-          <div style="display:flex;flex-direction:column;gap:10px;margin:16px 0;">
-            ${state.cart
-              .map(
-                (i) => `
-              <div class="channel-item">
-                <div>
-                  <strong>${i.name}</strong>
-                  <div style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);">${i.sku} · Qty ${i.qty}</div>
-                </div>
-                <div style="display:flex;align-items:center;gap:10px;">
-                  <strong>${formatINR(i.price * i.qty)}</strong>
-                  <button class="btn-pill-sm" data-remove-cart="${i.id}">Remove</button>
-                </div>
-              </div>
-            `
-              )
-              .join('')}
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--border-hud);">
-            <span>Estimated Total (incl. GST preview)</span>
-            <strong style="font-family:var(--font-display);font-size:1.35rem;color:var(--brand-blue-light);">${formatINR(total)}</strong>
-          </div>
-          <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 14px;">
-            Razorpay UPI / Cards / Netbanking checkout preview. Lithium battery shipments follow carrier air/surface compliance rules.
-          </p>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <button class="btn-primary" id="checkoutPreviewBtn">Request Razorpay Pay Link</button>
-            <button class="btn-ghost" id="clearCartBtn">Clear Cart</button>
-          </div>
-        `;
-    openModal(`
-      <span class="section-tag">ULTINOX Checkout Manifest</span>
-      <h2 class="section-title" style="font-size:1.5rem;">Flight Order Cart</h2>
-      ${body}
-    `);
-
-    document.querySelectorAll('[data-remove-cart]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.cart = state.cart.filter((c) => c.id !== btn.dataset.removeCart);
-        updateCartBadge();
-        openCartModal();
-      });
-    });
-
-    const clearBtn = document.getElementById('clearCartBtn');
-    if (clearBtn) {
-      clearBtn.addEventListener('click', () => {
-        state.cart = [];
-        updateCartBadge();
-        openCartModal();
-      });
-    }
-
-    const payBtn = document.getElementById('checkoutPreviewBtn');
-    if (payBtn) {
-      payBtn.addEventListener('click', () => {
-        const ref = `RZP-REQ-${Math.floor(1000 + Math.random() * 9000)}`;
-        state.cart = [];
-        updateCartBadge();
-        closeModal();
-        showToast(`Order manifest ${ref} queued! Our sales desk will issue your Razorpay payment link.`);
-      });
-    }
-  }
-
-  function openWorkshopModal(wsId) {
-    const ws = WORKSHOPS.find((w) => w.id === wsId);
-    if (!ws) return;
-    openModal(`
-      <span class="section-tag">${ws.batch}</span>
-      <h2 class="section-title" style="font-size:1.5rem;margin-bottom:12px;">Reserve Workshop Seat</h2>
-      <p class="card-desc" style="margin-bottom:16px;">${ws.title} — <strong>${formatINR(ws.fee)}</strong> (${ws.seatsLeft} seats remaining)</p>
-      <form id="wsReserveForm" class="form-grid">
-        <div class="field">
-          <label for="wsName">Participant Full Name</label>
-          <input id="wsName" required placeholder="e.g., Aarav Sharma" />
-        </div>
-        <div class="form-grid two">
-          <div class="field">
-            <label for="wsEmail">Email Address</label>
-            <input id="wsEmail" type="email" required placeholder="you@domain.com" />
-          </div>
-          <div class="field">
-            <label for="wsPhone">WhatsApp / Mobile (+91)</label>
-            <input id="wsPhone" type="tel" required placeholder="+91 98XXXXXXXX" />
-          </div>
-        </div>
-        <label class="consent-row">
-          <input type="checkbox" required />
-          <span>I agree to ULTINOX contacting me regarding batch schedules, safety prerequisites, and Razorpay fee confirmation (DPDP consent).</span>
-        </label>
-        <button type="submit" class="btn-primary" style="justify-content:center;">Confirm Seat Hold</button>
-      </form>
-    `);
-
-    document.getElementById('wsReserveForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (ws.seatsLeft > 1) ws.seatsLeft -= 1;
-      renderWorkshops();
-      closeModal();
-      showToast(`Seat reserved for ${ws.title}! Confirmation & syllabus sent.`);
-    });
-  }
-
-  function openLightbox(startIdx = 0) {
-    state.lightboxIdx = ((startIdx % ALL_GALLERY_ITEMS.length) + ALL_GALLERY_ITEMS.length) % ALL_GALLERY_ITEMS.length;
-
-    function renderStaticViewer() {
-      const idx = state.lightboxIdx;
-      const item = ALL_GALLERY_ITEMS[idx];
-      openModal(`
-        <div class="holo-toolbar">
-          <div>
-            <span class="section-tag" style="margin-bottom:4px;">
-              ASSET-${String(idx + 1).padStart(2, '0')} / ${ALL_GALLERY_ITEMS.length} · ${item.tag}
-            </span>
-            <h2 class="section-title" style="font-size:1.35rem;">${item.title}</h2>
-          </div>
-          <div class="holo-btn-group">
-            ${item.productId ? `<button type="button" class="btn-pill-sm" id="holoSpecJumpBtn" style="background:var(--brand-blue);color:#fff;">Specs &amp; Price →</button>` : ''}
-          </div>
-        </div>
-
-        <div class="holo-stage" id="holoStage" style="background:${item.dark ? '#060d18' : '#f5f8fd'};">
-          <button type="button" class="holo-nav-btn prev" id="holoPrevBtn" aria-label="Previous image">←</button>
-          <img
-            id="holoStageImg"
-            class="holo-stage-img"
-            src="${item.src}"
-            alt="${item.title}"
-          />
-          <button type="button" class="holo-nav-btn next" id="holoNextBtn" aria-label="Next image">→</button>
-        </div>
-
-        <div class="holo-thumbs" id="holoThumbs">
-          ${ALL_GALLERY_ITEMS.map(
-            (g, gIdx) => `
-            <button type="button" class="holo-thumb ${gIdx === idx ? 'active' : ''}" data-thumb-idx="${gIdx}" aria-label="View ${g.title}">
-              <img src="${g.src}" alt="" loading="lazy">
-            </button>
-          `
-          ).join('')}
-        </div>
-      `);
-
-      document.getElementById('holoPrevBtn').addEventListener('click', () => {
-        state.lightboxIdx = (state.lightboxIdx - 1 + ALL_GALLERY_ITEMS.length) % ALL_GALLERY_ITEMS.length;
-        renderStaticViewer();
-      });
-      document.getElementById('holoNextBtn').addEventListener('click', () => {
-        state.lightboxIdx = (state.lightboxIdx + 1) % ALL_GALLERY_ITEMS.length;
-        renderStaticViewer();
-      });
-
-      const specBtn = document.getElementById('holoSpecJumpBtn');
-      if (specBtn && item.productId) {
-        specBtn.addEventListener('click', () => openSpecModal(item.productId));
-      }
-
-      document.querySelectorAll('[data-thumb-idx]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.lightboxIdx = Number(btn.dataset.thumbIdx);
-          renderStaticViewer();
-        });
-      });
-    }
-
-    renderStaticViewer();
-  }
-
-  /* ========================================================================
-     8. QUERIES & R&D INQUIRY DESK
-     ======================================================================== */
-  function initQueryForm() {
-    const form = document.getElementById('queryForm');
-    if (!form) return;
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const type = document.getElementById('qType').value;
-      const name = document.getElementById('qName').value.trim();
-      const ticket = `ULT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      form.reset();
-      const statusBox = document.getElementById('queryConfirmation');
-      statusBox.hidden = false;
-      statusBox.innerHTML = `<strong>Ticket ${ticket} logged (${type})</strong> — Thank you, ${name}. Our ULTINOX engineering & sales desk will respond via email/WhatsApp shortly.`;
-      showToast(`Enquiry ${ticket} submitted under ${type}.`);
-    });
-  }
-
-  /* ========================================================================
-     9. ELEMENTIC SPECTRUM SWITCHER (Static Palette Control)
-     ======================================================================== */
-  function initThemeSwitcher() {
-    const themes = [
-      { id: 'aurora', label: 'Aurora' },
-      { id: 'solar', label: 'Solar' },
-      { id: 'steel', label: 'Steel' }
-    ];
-    let themeIdx = 0;
-    const themeBtn = document.getElementById('themeCycleBtn');
-    const themeLabel = document.getElementById('themeCycleLabel');
-    if (themeBtn && themeLabel) {
-      themeBtn.addEventListener('click', () => {
-        themeIdx = (themeIdx + 1) % themes.length;
-        const next = themes[themeIdx];
-        document.body.dataset.theme = next.id;
-        themeLabel.textContent = next.label;
-        if (window.__redrawHero3D) window.__redrawHero3D();
-        showToast(`Palette: ${next.label} active.`);
-      });
-    }
-  }
-
-  /* ========================================================================
-     10. OPTIMIZED OPENING 3-AIRCRAFT FLY-BY + PLAIN WINDOW INTRO SEQUENCE
-     ======================================================================== */
+  // =========================================================================
+  // 1. OPENING 3-PLANE GHIBLI FLY-BY + GPU PLAIN WINDOW PORTAL
+  // =========================================================================
   function initFlightIntro() {
-    const overlay = document.getElementById('flightIntroOverlay');
-    const skipBtn = document.getElementById('introSkipBtn');
-    const replayBtn = document.getElementById('replayIntroBtn');
-    if (!overlay) return;
+    const overlay = $("flightIntroOverlay");
+    const skipBtn = $("introSkipBtn");
+    const replayBtn = $("replayIntroBtn");
+    if (!overlay) {
+      if (typeof onRevealStarted === "function") onRevealStarted();
+      return;
+    }
 
     let timers = [];
-
-    function clearTimers() {
-      timers.forEach((id) => clearTimeout(id));
+    const clearTimers = () => {
+      timers.forEach(clearTimeout);
       timers = [];
-    }
+    };
 
-    function finishIntro() {
+    const finishIntro = () => {
       clearTimers();
-      document.body.classList.remove('intro-active');
-      overlay.classList.remove('playing', 'window-phase', 'reveal-inside', 'expand-full', 'fade-out');
-      overlay.classList.add('done');
-      if (window.__startHero3D) window.__startHero3D();
-    }
+      document.body.classList.remove("intro-active");
+      overlay.classList.remove("playing", "window-phase", "reveal-inside", "expand-full");
+      overlay.classList.add("done");
+      if (typeof onRevealStarted === "function") onRevealStarted();
+    };
 
-    function startIntro() {
+    const startIntro = () => {
       clearTimers();
-      if (state.ecoMode) {
+      if (prefersReducedMotion) {
         finishIntro();
         return;
       }
-      document.body.classList.add('intro-active');
-      overlay.classList.remove('done', 'playing', 'window-phase', 'reveal-inside', 'expand-full', 'fade-out');
 
-      // Double-rAF guarantees initial paint settles before GPU fly-by & window transitions start
+      document.body.classList.add("intro-active");
+      overlay.classList.remove("done", "playing", "window-phase", "reveal-inside", "expand-full");
+      void overlay.offsetWidth;
+
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          overlay.classList.add('playing');
-          timers.push(setTimeout(() => overlay.classList.add('window-phase'), 1950));
-          timers.push(
-            setTimeout(() => {
-              overlay.classList.add('reveal-inside');
-              if (window.__startHero3D) window.__startHero3D();
-            }, 2480)
-          );
-          timers.push(
-            setTimeout(() => {
-              document.body.classList.remove('intro-active');
-              overlay.classList.add('expand-full', 'fade-out');
-            }, 3050)
-          );
-          timers.push(setTimeout(() => finishIntro(), 3550));
+          overlay.classList.add("playing");
         });
       });
-    }
 
-    if (skipBtn) skipBtn.addEventListener('click', finishIntro);
+      timers.push(setTimeout(() => overlay.classList.add("window-phase"), 1450));
+      timers.push(
+        setTimeout(() => {
+          overlay.classList.add("reveal-inside");
+          if (typeof onRevealStarted === "function") onRevealStarted();
+        }, 1820)
+      );
+      timers.push(setTimeout(() => overlay.classList.add("expand-full"), 2480));
+      timers.push(setTimeout(finishIntro, 3050));
+    };
+
+    if (skipBtn) skipBtn.addEventListener("click", finishIntro);
     if (replayBtn) {
-      replayBtn.addEventListener('click', () => {
-        document.getElementById('drawerCloseBtn')?.click();
-        window.scrollTo({ top: 0, behavior: 'instant' });
+      replayBtn.addEventListener("click", () => {
+        closeDrawer();
+        window.scrollTo({ top: 0, behavior: "instant" });
         startIntro();
       });
     }
@@ -1117,32 +214,1220 @@
     startIntro();
   }
 
-  /* ========================================================================
-     BOOT
-     ======================================================================== */
-  document.addEventListener('DOMContentLoaded', () => {
-    initFlightIntro();
-    initDrawer();
-    initHero3D();
-    initHeroHudStage();
-    initCatalogueFilters();
+  // =========================================================================
+  // 2. THREE.JS PROCEDURAL ULTINOX DRONE BUILDER
+  // =========================================================================
+  function createDroneModel(withInternals = false) {
+    const THREE = window.THREE;
+    const root = new THREE.Group();
+
+    const hullMat = new THREE.MeshStandardMaterial({
+      color: 0x161c26,
+      roughness: 0.36,
+      metalness: 0.72
+    });
+    const canopyMat = new THREE.MeshStandardMaterial({
+      color: 0xd93038,
+      roughness: 0.28,
+      metalness: 0.32
+    });
+    const carbonMat = new THREE.MeshStandardMaterial({
+      color: 0x202836,
+      roughness: 0.45,
+      metalness: 0.65
+    });
+    const voltMat = new THREE.MeshStandardMaterial({
+      color: 0x2f74ff,
+      emissive: 0x1a4fd6,
+      emissiveIntensity: 0.9,
+      roughness: 0.25,
+      metalness: 0.5
+    });
+    const tankMat = new THREE.MeshPhysicalMaterial({
+      color: 0xdce7f7,
+      roughness: 0.25,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.88
+    });
+    const metalMat = new THREE.MeshStandardMaterial({
+      color: 0x8ea0b8,
+      roughness: 0.25,
+      metalness: 0.9
+    });
+
+    // Central structural chassis
+    const chassis = new THREE.Group();
+    const coreBox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.34, 2.05), hullMat);
+    coreBox.name = "hull";
+    chassis.add(coreBox);
+
+    // Side volt trim strips
+    [-0.78, 0.78].forEach((xPos) => {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 1.75), voltMat);
+      strip.position.set(xPos, 0.02, 0);
+      chassis.add(strip);
+    });
+    root.add(chassis);
+
+    // Aerodynamic top canopy
+    const canopyGroup = new THREE.Group();
+    const canopyMain = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.26, 1.56), canopyMat);
+    canopyMain.position.set(0, 0.28, -0.05);
+    canopyMain.scale.set(0.95, 0.9, 0.95);
+    const noseCap = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.54, 0.34, 8), canopyMat);
+    noseCap.rotation.x = Math.PI / 2;
+    noseCap.position.set(0, 0.25, 0.78);
+    const canopyVent = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 0.42), voltMat);
+    canopyVent.position.set(0, 0.42, 0.15);
+    canopyGroup.add(canopyMain, noseCap, canopyVent);
+    canopyGroup.name = "canopy";
+    root.add(canopyGroup);
+
+    // Telemetry GNSS Mast
+    const mastGroup = new THREE.Group();
+    const mastStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.45, 10), metalMat);
+    mastStem.position.set(0, 0.62, -0.45);
+    const mastPuck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.08, 16), carbonMat);
+    mastPuck.position.set(0, 0.85, -0.45);
+    const beaconRing = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.02, 10, 24), voltMat);
+    beaconRing.rotation.x = Math.PI / 2;
+    beaconRing.position.set(0, 0.9, -0.45);
+    mastGroup.add(mastStem, mastPuck, beaconRing);
+    mastGroup.name = "mast";
+    root.add(mastGroup);
+
+    // 10L Underslung Spray / Payload Tank & Dual Skids
+    const tankGroup = new THREE.Group();
+    const tankMesh = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.48, 1.35), tankMat);
+    tankMesh.position.set(0, -0.42, 0);
+    const tankBand = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 1.15), carbonMat);
+    tankBand.position.set(0, -0.42, 0);
+    tankGroup.add(tankMesh, tankBand);
+    tankGroup.name = "tank";
+    root.add(tankGroup);
+
+    const skidsGroup = new THREE.Group();
+    [-0.78, 0.78].forEach((sx) => {
+      const runner = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 2.25, 10), carbonMat);
+      runner.rotation.x = Math.PI / 2;
+      runner.position.set(sx, -0.82, 0);
+      skidsGroup.add(runner);
+
+      [-0.58, 0.58].forEach((sz) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.75, 8), metalMat);
+        leg.position.set(sx * 0.84, -0.46, sz);
+        leg.rotation.z = sx > 0 ? -0.22 : 0.22;
+        skidsGroup.add(leg);
+      });
+    });
+    skidsGroup.name = "skids";
+    root.add(skidsGroup);
+
+    // 4 Rotor Arms, Motors & Animated Blades
+    const armAngles = [
+      { x: -1, z: 1, yaw: Math.PI * 0.25 },
+      { x: 1, z: 1, yaw: -Math.PI * 0.25 },
+      { x: -1, z: -1, yaw: -Math.PI * 0.25 },
+      { x: 1, z: -1, yaw: Math.PI * 0.25 }
+    ];
+    const arms = [];
+    const rotors = [];
+    const motorMeshes = [];
+
+    armAngles.forEach((cfg, idx) => {
+      const armPivot = new THREE.Group();
+      armPivot.position.set(cfg.x * 0.62, 0.05, cfg.z * 0.72);
+      const dirX = cfg.x * 1.18;
+      const dirZ = cfg.z * 1.18;
+      const len = Math.hypot(dirX, dirZ);
+
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, len, 12), carbonMat);
+      const mid = new THREE.Vector3(dirX * 0.5, 0, dirZ * 0.5);
+      tube.position.copy(mid);
+      tube.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3(dirX, 0, dirZ).normalize()
+      );
+      armPivot.add(tube);
+
+      // Motor bell at tip
+      const motorBell = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.17, 16), metalMat);
+      motorBell.position.set(dirX, 0.08, dirZ);
+      const motorCap = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.15, 0.09, 12), voltMat);
+      motorCap.position.set(dirX, 0.19, dirZ);
+      armPivot.add(motorBell, motorCap);
+      motorMeshes.push(motorBell);
+
+      // Spray nozzle below outer tips
+      const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.34, 8), carbonMat);
+      nozzle.position.set(dirX, -0.16, dirZ);
+      armPivot.add(nozzle);
+
+      // Rotor blades
+      const rotor = new THREE.Group();
+      rotor.position.set(dirX, 0.23, dirZ);
+      const bladeMat = new THREE.MeshStandardMaterial({
+        color: 0x10141c,
+        roughness: 0.32,
+        metalness: 0.7
+      });
+      const bladeA = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.018, 0.12), bladeMat);
+      const tipMat = new THREE.MeshStandardMaterial({
+        color: 0x2f74ff,
+        emissive: 0x2f74ff,
+        emissiveIntensity: 0.65
+      });
+      const tipL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.022, 0.125), tipMat);
+      tipL.position.x = -0.73;
+      const tipR = tipL.clone();
+      tipR.position.x = 0.73;
+      rotor.add(bladeA, tipL, tipR);
+      armPivot.add(rotor);
+
+      armPivot.userData = { idx, sideX: cfg.x, sideZ: cfg.z, basePos: armPivot.position.clone() };
+      arms.push(armPivot);
+      rotors.push(rotor);
+      root.add(armPivot);
+    });
+
+    // Internal Avionics Stack (FC PCB, ESC Array, 6S LiPo Core)
+    let internals = null;
+    if (withInternals) {
+      internals = new THREE.Group();
+      const fcMat = new THREE.MeshStandardMaterial({
+        color: 0x1b6eff,
+        emissive: 0x1548b8,
+        emissiveIntensity: 0.75,
+        roughness: 0.3
+      });
+      const lipoMat = new THREE.MeshStandardMaterial({
+        color: 0x2a85ff,
+        emissive: 0x0f3b8f,
+        emissiveIntensity: 0.45,
+        roughness: 0.35
+      });
+      const fcBoard = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.07, 0.64), fcMat);
+      fcBoard.position.set(0, 0.12, 0.08);
+      fcBoard.name = "fc";
+
+      const escBoard = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.06, 0.74), metalMat);
+      escBoard.position.set(0, 0.01, 0.08);
+      escBoard.name = "esc";
+
+      const batteryPack = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.22, 1.05), lipoMat);
+      batteryPack.position.set(0, -0.14, -0.05);
+      batteryPack.name = "battery";
+
+      internals.add(fcBoard, escBoard, batteryPack);
+      root.add(internals);
+    }
+
+    // Highlight glow ring used on interactive selection
+    const selectRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.62, 0.025, 10, 32),
+      new THREE.MeshBasicMaterial({ color: 0x67c2ff, transparent: true, opacity: 0.0 })
+    );
+    selectRing.rotation.x = Math.PI / 2;
+    root.add(selectRing);
+
+    return {
+      root,
+      chassis,
+      canopyGroup,
+      mastGroup,
+      tankGroup,
+      skidsGroup,
+      arms,
+      rotors,
+      motorMeshes,
+      internals,
+      selectRing,
+      beaconRing
+    };
+  }
+
+  function createWebGLRenderer(canvas) {
+    const THREE = window.THREE;
+    if (!canvas || !THREE) return null;
+    try {
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance"
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      return renderer;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function addStandardLighting(scene) {
+    const THREE = window.THREE;
+    const amb = new THREE.AmbientLight(0x8aa8d8, 0.75);
+    const key = new THREE.DirectionalLight(0xffffff, 1.45);
+    key.position.set(5, 8, 6);
+    const rim = new THREE.DirectionalLight(0x2f74ff, 1.8);
+    rim.position.set(-6, 3, -5);
+    const under = new THREE.PointLight(0x67c2ff, 0.9, 18);
+    under.position.set(0, -3.5, 2);
+    scene.add(amb, key, rim, under);
+  }
+
+  // =========================================================================
+  // 3. SECTION 1 (#vehicle) — 7-STAGE STICKY THREE.JS DRONE STORY
+  // =========================================================================
+  function initStoryScene() {
+    const THREE = window.THREE;
+    const canvas = $("story-canvas");
+    const stageEl = $("storyStage");
+    if (!canvas || !THREE || !stageEl) return null;
+
+    const renderer = createWebGLRenderer(canvas);
+    if (!renderer) return null;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x040507, 0.042);
+
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(4.5, 2.2, 6.2);
+    addStandardLighting(scene);
+
+    const drone = createDroneModel(false);
+    scene.add(drone.root);
+
+    // Drifting particle field (950 points)
+    const count = 950;
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 24;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 14;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const pMat = new THREE.PointsMaterial({
+      color: 0x67c2ff,
+      size: 0.045,
+      transparent: true,
+      opacity: 0.5
+    });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    // Stage-02 PLANFORM luminous sweep ring
+    const scanRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.15, 2.8, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0x2f74ff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0
+      })
+    );
+    scanRing.rotation.x = -Math.PI / 2;
+    scene.add(scanRing);
+
+    // Stage-03 CRUISE luminous glide ribbon
+    const cruisePts = [];
+    for (let i = 0; i <= 40; i++) {
+      const t = (i / 40 - 0.5) * 12;
+      cruisePts.push(new THREE.Vector3(t, Math.sin(t * 0.6) * 0.45 - 0.85, 0));
+    }
+    const cruiseLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(cruisePts),
+      new THREE.LineBasicMaterial({ color: 0x2f74ff, transparent: true, opacity: 0 })
+    );
+    scene.add(cruiseLine);
+
+    // Stage-05 REPORT horizon telemetry grid
+    const reportGrid = new THREE.GridHelper(22, 26, 0x2f74ff, 0x132038);
+    reportGrid.position.y = -2.2;
+    reportGrid.material.transparent = true;
+    reportGrid.material.opacity = 0;
+    scene.add(reportGrid);
+
+    // Stage-06 RECOVER landing pad + CatmullRom return curve
+    const recoverGroup = new THREE.Group();
+    const padRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.5, 1.72, 40),
+      new THREE.MeshBasicMaterial({ color: 0x67c2ff, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+    );
+    padRing.rotation.x = -Math.PI / 2;
+    padRing.position.y = -2.1;
+    const padCore = new THREE.Mesh(
+      new THREE.CircleGeometry(1.45, 36),
+      new THREE.MeshBasicMaterial({ color: 0x10254a, transparent: true, opacity: 0 })
+    );
+    padCore.rotation.x = -Math.PI / 2;
+    padCore.position.y = -2.12;
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-4.2, 2.2, -2.5),
+      new THREE.Vector3(-1.8, 0.8, -0.8),
+      new THREE.Vector3(-0.3, -0.6, -0.1),
+      new THREE.Vector3(0, -1.25, 0)
+    ]);
+    const recoverLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(curve.getPoints(48)),
+      new THREE.LineBasicMaterial({ color: 0x67c2ff, transparent: true, opacity: 0 })
+    );
+    recoverGroup.add(padRing, padCore, recoverLine);
+    scene.add(recoverGroup);
+
+    // 7-Stage Camera & Drone Presets (stage 0..6)
+    const STAGE_PRESETS = [
+      // 0: TRANSIT
+      { cam: [4.6, 2.0, 5.8], look: [-0.8, 0.0, 0], dPos: [0.55, 0.1, 0], dRot: [0.12, -0.55, 0.06], rpm: 14 },
+      // 1: PLANFORM (overhead architectural blueprint + scan sweep)
+      { cam: [0.4, 6.8, 0.9], look: [0, 0, 0], dPos: [0.85, 0, 0], dRot: [0.0, 0.25, 0.0], rpm: 8 },
+      // 2: CRUISE (low aerodynamic side glide)
+      { cam: [0.4, 0.8, 6.6], look: [-0.4, 0, 0], dPos: [0.8, 0.2, 0], dRot: [0.08, -1.35, 0.16], rpm: 22 },
+      // 3: WORK ON STATION (close rear-quarter high thrust)
+      { cam: [-3.9, 1.4, -4.6], look: [0.3, 0, 0.3], dPos: [0.75, 0.15, 0], dRot: [0.15, 0.45, -0.05], rpm: 38 },
+      // 4: REPORT (high oblique telemetry mast view over grid)
+      { cam: [3.8, 2.8, 4.9], look: [0, -0.35, 0], dPos: [0.7, 0.2, 0], dRot: [-0.08, 0.9, 0.04], rpm: 16 },
+      // 5: RECOVER (glide slope toward landing pad)
+      { cam: [5.2, 1.5, 5.2], look: [0, -0.8, 0], dPos: [0.3, -0.65, 0], dRot: [0.05, -0.45, 0.02], rpm: 11 },
+      // 6: EXPLORE (interactive inspect orbit)
+      { cam: [4.2, 1.9, 5.4], look: [-0.5, 0.05, 0], dPos: [0.8, 0.05, 0], dRot: [0.12, -0.6, 0.02], rpm: 6 }
+    ];
+
+    // Hotspots for Stage 07 EXPLORE
+    const HOTSPOTS = [
+      { key: "hull", label: "01 HULL", pos: new THREE.Vector3(0, 0.1, 0), info: "<strong>CARBON AIRFRAME HULL:</strong> Lightweight composite bus engineered for high torsional stiffness and field durability." },
+      { key: "motors", label: "02 MOTORS", pos: new THREE.Vector3(1.8, 0.15, 1.9), info: "<strong>BRUSHLESS OUTRUNNERS:</strong> High-efficiency CNC motors delivering rapid throttle response with thermal protection." },
+      { key: "props", label: "03 PROPS", pos: new THREE.Vector3(-1.8, 0.28, 1.9), info: "<strong>FOLDING CARBON BLADES:</strong> Dynamically balanced twin-blade rotors for whisper-quiet efficiency and compact stowage." },
+      { key: "mast", label: "04 MAST", pos: new THREE.Vector3(0, 0.95, -0.45), info: "<strong>TELEMETRY MAST:</strong> Dual-band GNSS + 2.4/5.8 GHz encrypted datalink turret with strobe beacon." },
+      { key: "tank", label: "05 PAYLOAD", pos: new THREE.Vector3(0, -0.45, 0.2), info: "<strong>10L QUICK-RELEASE TANK:</strong> Modular under-slung agricultural spray manifold or gimbal mount." },
+      { key: "avionics", label: "06 AVIONICS", pos: new THREE.Vector3(0, 0.35, 0.25), info: "<strong>AVIONICS CORE:</strong> Redundant IMU, barometer, optical-flow terrain radar, and autonomous failsafe stack." },
+      { key: "battery", label: "07 BATTERY", pos: new THREE.Vector3(0, -0.1, -0.7), info: "<strong>6S SMART LIPO PACK:</strong> High-discharge modular cell tray supporting hot-swap field turnaround." }
+    ];
+
+    const pinsContainer = $("explorePins");
+    const dragHint = $("exploreDragHint");
+    const exploreReadout = $("exploreReadout");
+    const partButtons = Array.from(document.querySelectorAll("#explorePartList .explore-item"));
+
+    let activeHotspot = "hull";
+    const pinEls = [];
+
+    if (pinsContainer) {
+      HOTSPOTS.forEach((h) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hotspot-pin" + (h.key === activeHotspot ? " active" : "");
+        btn.textContent = h.label;
+        btn.dataset.part = h.key;
+        btn.addEventListener("click", () => selectExplorePart(h.key));
+        pinsContainer.appendChild(btn);
+        pinEls.push({ cfg: h, el: btn });
+      });
+    }
+
+    function selectExplorePart(key) {
+      activeHotspot = key;
+      const found = HOTSPOTS.find((h) => h.key === key);
+      if (found && exploreReadout) exploreReadout.innerHTML = found.info;
+      partButtons.forEach((b) => b.classList.toggle("active", b.dataset.part === key));
+      pinEls.forEach((p) => p.el.classList.toggle("active", p.cfg.key === key));
+    }
+
+    partButtons.forEach((btn) => {
+      btn.addEventListener("click", () => selectExplorePart(btn.dataset.part));
+    });
+
+    // Interactive orbit in Stage 07
+    let isDragging = false;
+    let prevX = 0;
+    let prevY = 0;
+    let userOrbitYaw = 0;
+    let userOrbitPitch = 0;
+    let currentStep = 0;
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (currentStep !== 6) return;
+      isDragging = true;
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+    window.addEventListener("pointerup", () => {
+      isDragging = false;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!isDragging || currentStep !== 6) return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      prevX = e.clientX;
+      prevY = e.clientY;
+      userOrbitYaw += dx * 0.008;
+      userOrbitPitch = Math.max(-0.55, Math.min(0.55, userOrbitPitch + dy * 0.005));
+    });
+
+    // Step detection + UI gauges
+    const steps = Array.from(document.querySelectorAll(".story-step"));
+    const railFill = $("storyRailFill");
+    const stageCounter = $("stageCounter");
+    const stageModeTag = $("stageModeTag");
+    const gaugeMarker = $("gaugeMarker");
+    const gaugeLabel = $("gaugeLabel");
+    const progressBar = $("headerProgressBar");
+
+    function updateStepUI(stepIdx) {
+      currentStep = stepIdx;
+      const label = steps[stepIdx]?.dataset.stage || "TRANSIT";
+      if (stageCounter) stageCounter.textContent = String(stepIdx + 1).padStart(2, "0") + " / 07";
+      if (stageModeTag) stageModeTag.textContent = label;
+      if (gaugeLabel) gaugeLabel.textContent = label;
+      if (railFill) railFill.style.height = ((stepIdx + 1) / 7) * 100 + "%";
+
+      const isExplore = stepIdx === 6;
+      stageEl.classList.toggle("explore-active", isExplore);
+      if (dragHint) dragHint.hidden = !isExplore;
+    }
+
+    function syncScroll() {
+      const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const scrollRatio = Math.max(0, Math.min(1, window.scrollY / docH));
+      if (progressBar) progressBar.style.width = (scrollRatio * 100).toFixed(1) + "%";
+      if (gaugeMarker) gaugeMarker.style.top = (scrollRatio * 100).toFixed(1) + "%";
+
+      const vpMid = window.innerHeight * 0.45;
+      let best = 0;
+      let bestDist = Infinity;
+      steps.forEach((s, i) => {
+        const rect = s.getBoundingClientRect();
+        const mid = rect.top + rect.height * 0.5;
+        const d = Math.abs(mid - vpMid);
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      });
+      if (best !== currentStep) updateStepUI(best);
+    }
+
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    syncScroll();
+
+    function resize() {
+      const w = stageEl.clientWidth;
+      const h = stageEl.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / Math.max(1, h);
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const curCam = new THREE.Vector3(4.6, 2.0, 5.8);
+    const curLook = new THREE.Vector3(-0.8, 0, 0);
+    const curDPos = new THREE.Vector3(0.55, 0.1, 0);
+    const projVec = new THREE.Vector3();
+    let curRPM = 14;
+    let time = 0;
+
+    function tick() {
+      time += 0.016;
+      const preset = STAGE_PRESETS[currentStep] || STAGE_PRESETS[0];
+
+      // Camera & drone interpolation
+      const targetCam = new THREE.Vector3(...preset.cam);
+      if (currentStep === 6) {
+        const cosY = Math.cos(userOrbitYaw);
+        const sinY = Math.sin(userOrbitYaw);
+        const rx = targetCam.x * cosY - targetCam.z * sinY;
+        const rz = targetCam.x * sinY + targetCam.z * cosY;
+        targetCam.x = rx;
+        targetCam.z = rz;
+        targetCam.y += userOrbitPitch * 2.6;
+      }
+
+      curCam.lerp(targetCam, 0.075);
+      curLook.lerp(new THREE.Vector3(...preset.look), 0.075);
+
+      const bob = Math.sin(time * 2.1) * (currentStep === 2 ? 0.24 : 0.08);
+      curDPos.lerp(new THREE.Vector3(preset.dPos[0], preset.dPos[1] + bob, preset.dPos[2]), 0.08);
+
+      drone.root.position.copy(curDPos);
+      drone.root.rotation.x += (preset.dRot[0] - drone.root.rotation.x) * 0.075;
+      drone.root.rotation.y += (preset.dRot[1] - drone.root.rotation.y) * 0.075;
+      drone.root.rotation.z += (preset.dRot[2] - drone.root.rotation.z) * 0.075;
+
+      curRPM += (preset.rpm - curRPM) * 0.08;
+      drone.rotors.forEach((r, idx) => {
+        r.rotation.y += (idx % 2 === 0 ? 1 : -1) * curRPM * 0.025;
+      });
+
+      // Stage-specific visual cues
+      scanRing.material.opacity += ((currentStep === 1 ? 0.65 : 0) - scanRing.material.opacity) * 0.1;
+      scanRing.scale.setScalar(0.65 + (Math.sin(time * 2.5) * 0.5 + 0.5) * 0.5);
+      scanRing.position.set(curDPos.x, curDPos.y + 0.2, curDPos.z);
+
+      cruiseLine.material.opacity += ((currentStep === 2 ? 0.72 : 0) - cruiseLine.material.opacity) * 0.1;
+      reportGrid.material.opacity += ((currentStep === 4 ? 0.42 : 0) - reportGrid.material.opacity) * 0.1;
+
+      const recTarget = currentStep === 5 ? 0.75 : 0;
+      padRing.material.opacity += (recTarget - padRing.material.opacity) * 0.1;
+      padCore.material.opacity += ((currentStep === 5 ? 0.45 : 0) - padCore.material.opacity) * 0.1;
+      recoverLine.material.opacity += (recTarget - recoverLine.material.opacity) * 0.1;
+
+      // Particle drift
+      const arr = pGeo.attributes.position.array;
+      const speed = currentStep === 3 ? 0.09 : currentStep === 2 ? 0.06 : 0.018;
+      for (let i = 0; i < count; i++) {
+        arr[i * 3 + 2] -= speed;
+        if (arr[i * 3 + 2] < -12) arr[i * 3 + 2] = 12;
+      }
+      pGeo.attributes.position.needsUpdate = true;
+
+      camera.position.copy(curCam);
+      camera.lookAt(curLook);
+      renderer.render(scene, camera);
+
+      // Update projected 2D hotspot pins in Stage 07
+      if (currentStep === 6 && pinEls.length) {
+        const w = stageEl.clientWidth;
+        const h = stageEl.clientHeight;
+        pinEls.forEach(({ cfg, el }) => {
+          projVec.copy(cfg.pos).applyMatrix4(drone.root.matrixWorld).project(camera);
+          const x = (projVec.x * 0.5 + 0.5) * w;
+          const y = (-projVec.y * 0.5 + 0.5) * h;
+          el.style.left = x.toFixed(1) + "px";
+          el.style.top = y.toFixed(1) + "px";
+        });
+      }
+    }
+
+    return { tick };
+  }
+
+  // =========================================================================
+  // 4. SECTION 2 (#inside) — SCROLL-DRIVEN 3D EXPLODED CUTAWAY + MODAL VIEWER
+  // =========================================================================
+  function initInsideCutaway() {
+    const THREE = window.THREE;
+    const section = $("inside");
+    const stageEl = $("explodeStage");
+    const canvas = $("explode-canvas");
+    const labelsEl = $("explodeLabels");
+    if (!section || !stageEl || !canvas || !THREE) return null;
+
+    const renderer = createWebGLRenderer(canvas);
+    if (!renderer) return null;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    camera.position.set(4.5, 2.5, 5.2);
+    addStandardLighting(scene);
+
+    const model = createDroneModel(true);
+    scene.add(model.root);
+
+    const SUB_DETAILS = {
+      canopy: "Weather-sealed red/carbon canopy fairing protecting the avionics stack from spray mist and dust.",
+      fc: "Dual-IMU STM32 Flight Controller running autonomous waypoint missions, altitude hold, and RTH failsafes.",
+      esc: "55A 4-in-1 BLHeli32 ESC array with integrated current sensing and active braking.",
+      battery: "High-discharge 6S Smart LiPo module seated at the centre of gravity with locking rails.",
+      gnss: "Anti-jamming GNSS puck + dual-band telemetry mast for centimetre-accurate loiter & return.",
+      tank: "Quick-swap 10L spray tank & nozzle bus mounted to damped vibration isolators."
+    };
+
+    const SUB_LABELS = [
+      { key: "canopy", text: "CANOPY SHELL", ref: model.canopyGroup, offset: [0, 0.45, 0] },
+      { key: "gnss", text: "GNSS + MAST", ref: model.mastGroup, offset: [0, 0.9, -0.45] },
+      { key: "fc", text: "FLIGHT CONTROLLER", ref: model.internals, offset: [0, 0.25, 0.1] },
+      { key: "battery", text: "6S LIPO CORE", ref: model.internals, offset: [0, -0.25, 0] },
+      { key: "tank", text: "10L PAYLOAD TANK", ref: model.tankGroup, offset: [0, -0.5, 0] }
+    ];
+
+    const labelEls = SUB_LABELS.map((item) => {
+      const div = document.createElement("div");
+      div.className = "explode-label";
+      div.textContent = item.text;
+      if (labelsEl) labelsEl.appendChild(div);
+      return { ...item, el: div };
+    });
+
+    const subButtons = Array.from(document.querySelectorAll("#insideSublist .sub-chip"));
+    const subDetail = $("insideSubDetail");
+    let activeSub = "canopy";
+
+    subButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeSub = btn.dataset.sub;
+        subButtons.forEach((b) => b.classList.toggle("active", b.dataset.sub === activeSub));
+        if (subDetail && SUB_DETAILS[activeSub]) subDetail.textContent = SUB_DETAILS[activeSub];
+      });
+    });
+
+    let drag = false;
+    let lastX = 0;
+    let orbitY = -0.45;
+    canvas.addEventListener("pointerdown", (e) => {
+      drag = true;
+      lastX = e.clientX;
+    });
+    window.addEventListener("pointerup", () => {
+      drag = false;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      orbitY += (e.clientX - lastX) * 0.008;
+      lastX = e.clientX;
+    });
+
+    function resize() {
+      const w = stageEl.clientWidth;
+      const h = stageEl.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / Math.max(1, h);
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    let explodeAmt = 0;
+    const vec = new THREE.Vector3();
+
+    function tick() {
+      const rect = section.getBoundingClientRect();
+      const maxScroll = Math.max(1, rect.height - window.innerHeight);
+      const raw = Math.max(0, Math.min(1, -rect.top / maxScroll));
+      explodeAmt += (raw - explodeAmt) * 0.1;
+
+      model.canopyGroup.position.y = explodeAmt * 1.15;
+      model.mastGroup.position.y = explodeAmt * 1.55;
+      model.tankGroup.position.y = -explodeAmt * 1.1;
+      model.skidsGroup.position.y = -explodeAmt * 0.85;
+      model.arms.forEach((arm) => {
+        const b = arm.userData.basePos;
+        arm.position.set(
+          b.x + arm.userData.sideX * explodeAmt * 0.72,
+          b.y,
+          b.z + arm.userData.sideZ * explodeAmt * 0.72
+        );
+      });
+
+      if (!drag) orbitY += 0.0022;
+      model.root.position.set(0.95, 0, 0);
+      model.root.rotation.y = orbitY;
+      model.rotors.forEach((r, idx) => {
+        r.rotation.y += (idx % 2 === 0 ? 1 : -1) * 0.12;
+      });
+
+      camera.lookAt(0.25, 0, 0);
+      renderer.render(scene, camera);
+
+      const w = stageEl.clientWidth;
+      const h = stageEl.clientHeight;
+      labelEls.forEach((lbl) => {
+        vec.set(lbl.offset[0], lbl.offset[1], lbl.offset[2]).applyMatrix4(lbl.ref.matrixWorld).project(camera);
+        lbl.el.style.left = ((vec.x * 0.5 + 0.5) * w).toFixed(1) + "px";
+        lbl.el.style.top = ((-vec.y * 0.5 + 0.5) * h).toFixed(1) + "px";
+        lbl.el.style.opacity = explodeAmt > 0.12 ? "1" : "0.35";
+      });
+    }
+
+    const open3dBtn = $("open3dModalBtn");
+    if (open3dBtn) open3dBtn.addEventListener("click", openInteractive3DModal);
+
+    return { tick };
+  }
+
+  // =========================================================================
+  // 5. SECTION 3 (#modes) — INTERACTIVE AUV / FPV D-PAD 3D SIMULATOR
+  // =========================================================================
+  function initModesSimulator() {
+    const THREE = window.THREE;
+    const canvas = $("modes-canvas");
+    if (!canvas || !THREE) return null;
+
+    const renderer = createWebGLRenderer(canvas);
+    if (!renderer) return null;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(4.1, 2.0, 4.9);
+    addStandardLighting(scene);
+
+    const grid = new THREE.GridHelper(18, 22, 0x2f74ff, 0x101c30);
+    grid.position.y = -1.6;
+    scene.add(grid);
+
+    const craft = createDroneModel(false);
+    scene.add(craft.root);
+
+    let mode = "auv";
+    const keys = { up: false, down: false, left: false, right: false };
+    let vx = 0;
+    let vy = 0;
+    let yaw = -0.5;
+    let altitude = 14.2;
+
+    const tabs = Array.from(document.querySelectorAll(".mode-tab"));
+    const dpadBtns = Array.from(document.querySelectorAll(".dpad-btn"));
+    const descEl = $("modesDesc");
+    const modeReadout = $("simModeReadout");
+    const pitchReadout = $("simPitchReadout");
+    const altReadout = $("simAltReadout");
+    const cornerTag = $("modesCanvasTag");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        mode = tab.dataset.simMode;
+        tabs.forEach((t) => t.classList.toggle("active", t.dataset.simMode === mode));
+        if (mode === "auv") {
+          if (descEl) descEl.textContent = "Autonomous multirotor flight follows programmed sawtooth terrain grids—folding high-efficiency cruise stability with zero pilot stick load.";
+          if (modeReadout) modeReadout.textContent = "AUTONOMOUS AUV";
+          if (cornerTag) cornerTag.textContent = "SIM // AUTONOMOUS AUV";
+        } else {
+          if (descEl) descEl.textContent = "Manual FPV acro mode unlocks high-bank agility and rapid directional acceleration for freestyle lines and close inspection.";
+          if (modeReadout) modeReadout.textContent = "MANUAL FPV ACRO";
+          if (cornerTag) cornerTag.textContent = "SIM // AGILE FPV";
+        }
+      });
+    });
+
+    dpadBtns.forEach((btn) => {
+      const dir = btn.dataset.dir;
+      const setState = (val) => {
+        keys[dir] = val;
+        btn.classList.toggle("pressed", val);
+      };
+      btn.addEventListener("pointerdown", () => setState(true));
+      btn.addEventListener("pointerup", () => setState(false));
+      btn.addEventListener("pointerleave", () => setState(false));
+    });
+
+    function resize() {
+      const box = canvas.parentElement;
+      if (!box) return;
+      renderer.setSize(box.clientWidth, box.clientHeight, false);
+      camera.aspect = box.clientWidth / Math.max(1, box.clientHeight);
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    let t = 0;
+    function tick() {
+      t += 0.016;
+      const agility = mode === "fpv" ? 1.85 : 1.0;
+
+      if (keys.up) vy += 0.04 * agility;
+      if (keys.down) vy -= 0.04 * agility;
+      if (keys.left) vx -= 0.045 * agility;
+      if (keys.right) vx += 0.045 * agility;
+
+      vy *= 0.9;
+      vx *= 0.9;
+
+      yaw += vx * 0.14;
+      altitude = Math.max(1.5, Math.min(48.0, altitude + vy * 0.45));
+
+      const wave = mode === "auv" ? Math.sin(t * 1.8) * 0.16 : Math.sin(t * 3.1) * 0.08;
+      craft.root.position.y = Math.max(-0.9, Math.min(1.2, (altitude - 14.2) * 0.08 + wave));
+      craft.root.rotation.y = yaw;
+      craft.root.rotation.x = mode === "fpv" ? (keys.up ? -0.35 : keys.down ? 0.35 : 0.08) : vy * 0.35;
+      craft.root.rotation.z = -vx * (mode === "fpv" ? 0.85 : 0.45);
+
+      const spin = mode === "fpv" ? 0.48 : 0.28;
+      craft.rotors.forEach((r, i) => {
+        r.rotation.y += (i % 2 === 0 ? 1 : -1) * spin;
+      });
+
+      grid.position.z = ((t * (mode === "fpv" ? 2.4 : 1.1)) % 1) * 0.8;
+      camera.lookAt(0, 0, 0);
+      renderer.render(scene, camera);
+
+      if (pitchReadout) pitchReadout.textContent = (craft.root.rotation.x * 57.3).toFixed(1) + "°";
+      if (altReadout) altReadout.textContent = altitude.toFixed(1) + " m";
+    }
+
+    return { tick };
+  }
+
+  // =========================================================================
+  // 6. CATALOGUE, WORKSHOPS, ARCHIVE, MODALS & DRAWER
+  // =========================================================================
+  function renderFleet(filter = "All") {
+    const grid = $("fleetGrid");
+    if (!grid) return;
+    const list = filter === "All" ? PRODUCTS : PRODUCTS.filter((p) => p.category === filter);
+
+    grid.innerHTML = list
+      .map(
+        (p) => `
+      <article class="fleet-card">
+        <div class="fleet-media ${p.contain ? "studio-contain" : ""}">
+          <img src="${p.image}" alt="${p.name}" loading="lazy" />
+          <button type="button" class="view-chip" data-spec-sku="${p.sku}">SPECS ↗</button>
+        </div>
+        <div class="fleet-body">
+          <div class="fleet-meta">
+            <span>${p.sku}</span>
+            <span>${p.category.toUpperCase()}</span>
+          </div>
+          <h3 class="fleet-title">${p.name}</h3>
+          <p class="fleet-desc">${p.summary}</p>
+          <div class="fleet-price-row">
+            <span class="fleet-price">${formatINR(p.price)}</span>
+            <span class="mono-dim">INR EX-GST</span>
+          </div>
+          <div class="fleet-actions">
+            <button type="button" class="chamfer-btn primary" data-buy-sku="${p.sku}">ADD TO ORDER</button>
+            <button type="button" class="chamfer-btn" data-spec-sku="${p.sku}">DETAILS</button>
+          </div>
+        </div>
+      </article>`
+      )
+      .join("");
+  }
+
+  function renderWorkshops() {
+    const grid = $("workshopsGrid");
+    if (!grid) return;
+    grid.innerHTML = WORKSHOPS.map(
+      (w) => `
+      <article class="workshop-card">
+        <div class="workshop-media">
+          <img src="${w.image}" alt="${w.title}" loading="lazy" />
+        </div>
+        <div class="workshop-body">
+          <span class="kicker" style="margin-bottom:0;">${w.schedule}</span>
+          <h3>${w.title}</h3>
+          <p>${w.summary}</p>
+          <div class="workshop-foot">
+            <strong>${formatINR(w.fee)} / seat</strong>
+            <button type="button" class="chamfer-btn primary" data-book-ws="${w.id}">BOOK SEAT →</button>
+          </div>
+        </div>
+      </article>`
+    ).join("");
+  }
+
+  function renderArchive() {
+    const grid = $("archiveGrid");
+    if (!grid) return;
+    grid.innerHTML = ASSETS.map(
+      (a) => `
+      <div class="archive-tile" data-open-holo="${a.id}" role="button" tabindex="0">
+        <div class="archive-thumb ${a.contain ? "contain" : ""}">
+          <img src="${a.src}" alt="${a.title}" loading="lazy" />
+        </div>
+        <div class="archive-meta">
+          <strong>${a.title}</strong>
+          <span>${a.tag}</span>
+        </div>
+      </div>`
+    ).join("");
+  }
+
+  function openModal(html) {
+    const backdrop = $("modalBackdrop");
+    const content = $("modalContent");
+    if (!backdrop || !content) return;
+    content.innerHTML = html;
+    backdrop.classList.add("open");
+    document.body.classList.add("modal-open");
+  }
+
+  function closeModal() {
+    const backdrop = $("modalBackdrop");
+    if (!backdrop) return;
+    backdrop.classList.remove("open");
+    document.body.classList.remove("modal-open");
+  }
+
+  function openSpecModal(sku) {
+    const p = PRODUCTS.find((x) => x.sku === sku);
+    if (!p) return;
+    const specRows = Object.entries(p.specs)
+      .map(([k, v]) => `<div class="contact-row"><span>${k.toUpperCase()}</span><strong>${v}</strong></div>`)
+      .join("");
+    openModal(`
+      <span class="kicker">${p.sku} · ${p.category}</span>
+      <h2 class="step-heading" style="font-size:28px;margin-bottom:14px;">${p.name}</h2>
+      <div style="background:${p.contain ? "#f4f6fb" : "#0b111c"};padding:14px;border:1px solid var(--line);margin-bottom:16px;">
+        <img src="${p.image}" alt="${p.name}" style="max-height:240px;margin:0 auto;object-fit:contain;" />
+      </div>
+      <p style="color:#c4cfe0;">${p.summary}</p>
+      <div class="contact-table" style="margin-bottom:18px;">${specRows}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <strong style="font-size:22px;">${formatINR(p.price)}</strong>
+        <button type="button" class="chamfer-btn primary" id="modalAddCartBtn">ADD TO ORDER CART →</button>
+      </div>
+    `);
+    const addBtn = $("modalAddCartBtn");
+    if (addBtn) {
+      addBtn.addEventListener("click", () => {
+        addToCart(p.sku);
+        closeModal();
+      });
+    }
+  }
+
+  function openLightbox(assetId) {
+    const a = ASSETS.find((x) => x.id === Number(assetId));
+    if (!a) return;
+    openModal(`
+      <span class="kicker">${a.tag}</span>
+      <h2 class="step-heading" style="font-size:24px;margin-bottom:14px;">${a.title}</h2>
+      <div style="background:${a.contain ? "#f5f7fc" : "#070b12"};padding:14px;border:1px solid var(--line);">
+        <img src="${a.src}" alt="${a.title}" style="max-height:62vh;margin:0 auto;object-fit:contain;" />
+      </div>
+    `);
+  }
+
+  function openInteractive3DModal() {
+    openModal(`
+      <span class="kicker">INTERACTIVE 3D HARDWARE INSPECTOR</span>
+      <h2 class="step-heading" style="font-size:24px;margin-bottom:12px;">ULTINOX MULTI-ROTOR BUS</h2>
+      <canvas id="modal-3d-canvas" style="width:100%;height:340px;display:block;border:1px solid var(--line-volt);background:#04060a;"></canvas>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+        <button type="button" class="chamfer-btn primary" id="mExplodeToggle">TOGGLE EXPLODED VIEW</button>
+        <span class="mono-dim" style="align-self:center;">DRAG TO ORBIT · LIVE WEBGL</span>
+      </div>
+    `);
+    const THREE = window.THREE;
+    const mc = $("modal-3d-canvas");
+    const renderer = createWebGLRenderer(mc);
+    if (!renderer || !THREE) return;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, mc.clientWidth / 340, 0.1, 100);
+    camera.position.set(4.2, 2.2, 4.8);
+    camera.lookAt(0, 0, 0);
+    addStandardLighting(scene);
+    const model = createDroneModel(true);
+    scene.add(model.root);
+
+    let exploded = true;
+    let rotY = 0;
+    let drag = false;
+    let px = 0;
+    mc.addEventListener("pointerdown", (e) => {
+      drag = true;
+      px = e.clientX;
+    });
+    window.addEventListener("pointerup", () => {
+      drag = false;
+    });
+    mc.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      rotY += (e.clientX - px) * 0.01;
+      px = e.clientX;
+    });
+    const tog = $("mExplodeToggle");
+    if (tog) tog.addEventListener("click", () => (exploded = !exploded));
+
+    let cur = 0;
+    function loop() {
+      if (!$("modal-3d-canvas")) {
+        renderer.dispose();
+        return;
+      }
+      cur += ((exploded ? 0.9 : 0) - cur) * 0.1;
+      model.canopyGroup.position.y = cur * 1.1;
+      model.mastGroup.position.y = cur * 1.45;
+      model.tankGroup.position.y = -cur * 1.0;
+      model.skidsGroup.position.y = -cur * 0.8;
+      if (!drag) rotY += 0.008;
+      model.root.rotation.y = rotY;
+      model.rotors.forEach((r, i) => (r.rotation.y += (i % 2 === 0 ? 1 : -1) * 0.15));
+      renderer.setSize(mc.clientWidth, 340, false);
+      renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function addToCart(sku) {
+    const p = PRODUCTS.find((x) => x.sku === sku);
+    if (!p) return;
+    const item = cart.find((c) => c.sku === sku);
+    if (item) item.qty += 1;
+    else cart.push({ ...p, qty: 1 });
+    const countEl = $("cartCount");
+    if (countEl) countEl.textContent = String(cart.reduce((s, c) => s + c.qty, 0));
+    showToast(`${p.name} added to order queue`);
+  }
+
+  function openCartModal() {
+    const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+    const itemsHtml = cart.length
+      ? cart
+          .map(
+            (c) => `
+          <div class="contact-row">
+            <span>${c.name} × ${c.qty}</span>
+            <strong>${formatINR(c.price * c.qty)}</strong>
+          </div>`
+          )
+          .join("")
+      : `<p class="mono-dim">Your order queue is empty. Add any drone or DIY kit from Section 04.</p>`;
+
+    openModal(`
+      <span class="kicker">INR HARDWARE CHECKOUT</span>
+      <h2 class="step-heading" style="font-size:26px;margin-bottom:14px;">FLIGHT ORDER QUEUE</h2>
+      <div class="contact-table" style="margin-bottom:18px;">${itemsHtml}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <span class="mono-dim">TOTAL ESTIMATE (EX-GST)</span>
+        <strong style="font-size:24px;">${formatINR(total)}</strong>
+      </div>
+      ${
+        cart.length
+          ? `<a class="chamfer-btn primary" target="_blank" rel="noopener"
+               href="https://wa.me/?text=${encodeURIComponent(
+                 "Hi ULTINOX, requesting Razorpay INR Pay Link for: " +
+                   cart.map((c) => `${c.name} x${c.qty}`).join(", ") +
+                   ` (Total ${formatINR(total)})`
+               )}">REQUEST RAZORPAY LINK VIA WHATSAPP →</a>`
+          : ""
+      }
+    `);
+  }
+
+  function openWorkshopModal(wsId) {
+    const w = WORKSHOPS.find((x) => x.id === wsId);
+    if (!w) return;
+    openModal(`
+      <span class="kicker">${w.schedule}</span>
+      <h2 class="step-heading" style="font-size:26px;margin-bottom:14px;">${w.title}</h2>
+      <p style="color:#c4cfe0;margin-bottom:16px;">${w.summary}</p>
+      <form id="wsBookingForm">
+        <div class="form-grid two">
+          <div class="field"><label for="wsName">PARTICIPANT NAME</label><input id="wsName" required placeholder="Full name" /></div>
+          <div class="field"><label for="wsPhone">WHATSAPP NUMBER</label><input id="wsPhone" type="tel" required placeholder="+91 9XXXXXXXXX" /></div>
+        </div>
+        <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <strong>${formatINR(w.fee)} / seat</strong>
+          <button type="submit" class="chamfer-btn primary">RESERVE WORKSHOP SEAT →</button>
+        </div>
+      </form>
+    `);
+    const form = $("wsBookingForm");
+    if (form) {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        closeModal();
+        showToast(`Seat reserved for ${w.title}`);
+      });
+    }
+  }
+
+  // Drawer controls
+  function openDrawer() {
+    const d = $("sideDrawer");
+    const b = $("drawerBackdrop");
+    const btn = $("hamburgerBtn");
+    if (d) d.classList.add("open");
+    if (b) b.classList.add("open");
+    if (btn) btn.setAttribute("aria-expanded", "true");
+    document.body.classList.add("drawer-open");
+  }
+
+  function closeDrawer() {
+    const d = $("sideDrawer");
+    const b = $("drawerBackdrop");
+    const btn = $("hamburgerBtn");
+    if (d) d.classList.remove("open");
+    if (b) b.classList.remove("open");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("drawer-open");
+  }
+
+  // =========================================================================
+  // 7. BOOTSTRAP
+  // =========================================================================
+  document.addEventListener("DOMContentLoaded", () => {
+    renderFleet("All");
     renderWorkshops();
     renderArchive();
-    initImageModalTriggers();
-    initThemeSwitcher();
-    initQueryForm();
 
-    document.addEventListener('keydown', (e) => {
-      const isHoloOpen = document.getElementById('modalBackdrop').classList.contains('open') && document.getElementById('holoStage');
-      if (!isHoloOpen) return;
-      if (e.key === 'ArrowRight') document.getElementById('holoNextBtn')?.click();
-      if (e.key === 'ArrowLeft') document.getElementById('holoPrevBtn')?.click();
+    // Filter tabs
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderFleet(btn.dataset.filter);
+      });
     });
 
-    document.getElementById('cartBtn').addEventListener('click', openCartModal);
-    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
-    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'modalBackdrop') closeModal();
+    // Global delegated clicks
+    document.addEventListener("click", (e) => {
+      const specBtn = e.target.closest("[data-spec-sku]");
+      if (specBtn) openSpecModal(specBtn.dataset.specSku);
+
+      const buyBtn = e.target.closest("[data-buy-sku]");
+      if (buyBtn) addToCart(buyBtn.dataset.buySku);
+
+      const wsBtn = e.target.closest("[data-book-ws]");
+      if (wsBtn) openWorkshopModal(wsBtn.dataset.bookWs);
+
+      const holo = e.target.closest("[data-open-holo]");
+      if (holo) openLightbox(holo.dataset.openHolo);
     });
+
+    // Cart, drawer & modal listeners
+    const cartBtn = $("cartBtn");
+    if (cartBtn) cartBtn.addEventListener("click", openCartModal);
+
+    const hBtn = $("hamburgerBtn");
+    const dClose = $("drawerCloseBtn");
+    const dBack = $("drawerBackdrop");
+    if (hBtn) hBtn.addEventListener("click", openDrawer);
+    if (dClose) dClose.addEventListener("click", closeDrawer);
+    if (dBack) dBack.addEventListener("click", closeDrawer);
+    document.querySelectorAll("#sideDrawer a").forEach((a) => a.addEventListener("click", closeDrawer));
+
+    const mClose = $("modalCloseBtn");
+    const mBack = $("modalBackdrop");
+    if (mClose) mClose.addEventListener("click", closeModal);
+    if (mBack) {
+      mBack.addEventListener("click", (e) => {
+        if (e.target === mBack) closeModal();
+      });
+    }
+
+    // Enquiry Form
+    const queryForm = $("queryForm");
+    if (queryForm) {
+      queryForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const track = $("qType")?.value || "General";
+        const name = $("qName")?.value || "Pilot";
+        const email = $("qEmail")?.value || "";
+        const phone = $("qPhone")?.value || "";
+        const msg = $("qMsg")?.value || "";
+        const box = $("queryConfirmation");
+        if (box) {
+          box.hidden = false;
+          box.innerHTML = `Enquiry logged for <strong>${track}</strong> track. Our engineering desk will respond to <strong>${email}</strong> / ${phone}.`;
+        }
+        showToast(`Transmitted ${track} enquiry for ${name}`);
+      });
+    }
+
+    // Initialize WebGL2 Three.js Scenes once intro portal begins revealing
+    onRevealStarted = () => {
+      if (webglLoopsStarted) return;
+      webglLoopsStarted = true;
+
+      const story = initStoryScene();
+      const inside = initInsideCutaway();
+      const modes = initModesSimulator();
+
+      function animateAll() {
+        if (story) story.tick();
+        if (inside) inside.tick();
+        if (modes) modes.tick();
+        requestAnimationFrame(animateAll);
+      }
+      requestAnimationFrame(animateAll);
+    };
+
+    initFlightIntro();
   });
 })();
