@@ -8,17 +8,18 @@ const { db, hashPassword, verifyPassword } = require("./db");
 
 // Minimal .env loader (no external dependency)
 (function loadEnv() {
-  const envPath = path.join(__dirname, ".env");
-  if (!fs.existsSync(envPath)) return;
-  const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const eq = trimmed.indexOf("=");
-    if (eq === -1) continue;
-    const key = trimmed.slice(0, eq).trim();
-    const val = trimmed.slice(eq + 1).trim();
-    if (!(key in process.env)) process.env[key] = val;
+  for (const envPath of [path.join(__dirname, ".env"), path.resolve(__dirname, "..", ".env")]) {
+    if (!fs.existsSync(envPath)) continue;
+    const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eq = trimmed.indexOf("=");
+      if (eq === -1) continue;
+      const key = trimmed.slice(0, eq).trim();
+      const val = trimmed.slice(eq + 1).trim();
+      if (!(key in process.env)) process.env[key] = val;
+    }
   }
 })();
 
@@ -36,6 +37,7 @@ const SESSION_SECRET =
     ? process.env.SESSION_SECRET
     : crypto.randomBytes(32).toString("hex");
 
+const FRONTEND_DIR = path.resolve(__dirname, "..", "frontend");
 const UPLOADS_DIR = path.join(__dirname, "uploads");
 if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
@@ -223,7 +225,7 @@ function verifyPaymentSignature(razorpayOrderId, razorpayPaymentId, signature) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-// Check safe static paths (blocks server files, DB, .env, .git)
+// Check safe static paths (serves frontend/ + backend/uploads/ only; blocks backend source/DB/.env)
 const BLOCKED_ROOT_FILES = new Set(["server.js", "db.js", ".env", ".env.example", ".gitignore", "package.json", "package-lock.json"]);
 function serveStatic(req, res, urlPath) {
   let cleanPath = decodeURIComponent(urlPath.split("?")[0]);
@@ -241,12 +243,20 @@ function serveStatic(req, res, urlPath) {
   }
 
   const rel = path.normalize(cleanPath).replace(/^(\.\.[/\\])+/, "").replace(/^[/\\]+/, "");
-  const fullPath = path.resolve(__dirname, rel);
-  if (!fullPath.startsWith(__dirname + path.sep)) {
+  const firstSegment = rel.split(path.sep)[0];
+  if (firstSegment === "data" || firstSegment === "backend" || firstSegment.startsWith(".") || BLOCKED_ROOT_FILES.has(rel)) {
     return sendJson(res, 403, { error: "Forbidden" });
   }
-  const firstSegment = rel.split(path.sep)[0];
-  if (firstSegment === "data" || firstSegment.startsWith(".") || BLOCKED_ROOT_FILES.has(rel)) {
+
+  let baseDir = FRONTEND_DIR;
+  let targetRel = rel;
+  if (firstSegment === "uploads") {
+    baseDir = UPLOADS_DIR;
+    targetRel = rel.slice("uploads".length).replace(/^[/\\]+/, "");
+  }
+
+  const fullPath = path.resolve(baseDir, targetRel);
+  if (!fullPath.startsWith(baseDir + path.sep)) {
     return sendJson(res, 403, { error: "Forbidden" });
   }
 
