@@ -66,8 +66,69 @@
   };
 
   // =========================================================================
-  // 1. OPENING 3-PLANE GHIBLI FLY-BY + PLAIN WINDOW REVEAL
+  // 1. OPENING 3-PLANE GHIBLI FLY-BY + WAVING FLAG + PLAIN WINDOW REVEAL
   // =========================================================================
+  function initBannerFlagWave(overlay) {
+    const img = $("bannerPlaneSource");
+    const canvas = $("bannerPlaneCanvas");
+    if (!img || !canvas || prefersReducedMotion) return () => {};
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return () => {};
+
+    let rafId = 0;
+    const padY = 22;
+
+    const setupAndDraw = () => {
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      if (!iw || !ih) return;
+
+      canvas.width = iw;
+      canvas.height = ih + padY * 2;
+      canvas.hidden = false;
+      img.hidden = true;
+
+      const splitX = Math.floor(iw * 0.431);
+      const startTs = performance.now();
+
+      const drawFrame = (now) => {
+        if (!overlay || overlay.classList.contains("done")) {
+          rafId = 0;
+          return;
+        }
+        const t = (now - startTs) * 0.001;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Gently float the airplane + tow bridle on the right
+        const planeBob = Math.sin(t * 3.4) * 3.0;
+        ctx.drawImage(img, splitX, 0, iw - splitX, ih, splitX, padY + planeBob, iw - splitX, ih);
+
+        // Smooth 2px cloth-wave columns trailing left from the spreader bar
+        const step = 2;
+        for (let sx = 0; sx < splitX; sx += step) {
+          const w = Math.min(step, splitX - sx);
+          const distRatio = (splitX - sx) / splitX;
+          const amp = Math.pow(distRatio, 1.15) * 18;
+          const dy = planeBob * (1 - distRatio * 0.4) + Math.sin(t * 8.2 - distRatio * 6.5) * amp;
+          ctx.drawImage(img, sx, 0, w, ih, sx, padY + dy, w, ih);
+        }
+
+        rafId = requestAnimationFrame(drawFrame);
+      };
+
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(drawFrame);
+    };
+
+    if (img.complete && img.naturalWidth > 0) setupAndDraw();
+    else img.addEventListener("load", setupAndDraw, { once: true });
+
+    return () => {
+      if (img.complete && img.naturalWidth > 0 && !rafId) setupAndDraw();
+    };
+  }
+
   function initFlightIntro() {
     const overlay = $("flightIntroOverlay");
     const skipBtn = $("introSkipBtn");
@@ -77,6 +138,7 @@
       return;
     }
 
+    const resumeFlagWave = initBannerFlagWave(overlay);
     let timers = [];
     const clearTimers = () => {
       timers.forEach(clearTimeout);
@@ -100,6 +162,7 @@
 
       document.body.classList.add("intro-active");
       overlay.classList.remove("done", "playing", "window-phase", "reveal-inside", "expand-full");
+      resumeFlagWave();
       void overlay.offsetWidth;
 
       requestAnimationFrame(() => {
