@@ -98,11 +98,11 @@
       </a>
 
       <nav class="topbar-nav" aria-label="Primary">
-        <a href="#storefront">FLEET CATEGORIES</a>
-        <a href="#courses-card">COURSES</a>
+        <a href="#storefront">DRONE CATEGORIES</a>
+        <a href="#courses-section">COURSES</a>
+        <a href="#checkout-section">CHECKOUT</a>
         <a href="#rd-garage">R &amp; D</a>
         <a href="#queries">QUERIES</a>
-        <a href="#about">ABOUT</a>
         <a href="#location">LOCATION</a>
       </nav>
 
@@ -150,9 +150,9 @@
 
       <nav class="drawer-links" aria-label="Drawer Navigation">
         <a href="#landing"><span>01 / LANDING FORMATION</span><span>→</span></a>
-        <a href="#storefront"><span>02 / ALL DRONE CATEGORIES</span><span>→</span></a>
-        <a href="#courses-card"><span>03 / FLYING COURSES (BEG → ADV)</span><span>→</span></a>
-        <a href="#checkout-card"><span>04 / CART · ADDRESS · PAYMENT</span><span>→</span></a>
+        <a href="#storefront"><span>02 / DRONE CATEGORIES (FLIPKART VIEW)</span><span>→</span></a>
+        <a href="#courses-section"><span>03 / FLYING COURSES (BEG → ADV)</span><span>→</span></a>
+        <a href="#checkout-section"><span>04 / CART · ADDRESS · PAYMENT</span><span>→</span></a>
         <a href="#rd-garage"><span>05 / UPCOMING GARAGE R &amp; D</span><span>→</span></a>
         <a href="#queries"><span>06 / QUERIES &amp; CONTACT US</span><span>→</span></a>
         <a href="#about"><span>07 / ABOUT US &amp; LOCATION</span><span>→</span></a>
@@ -183,7 +183,7 @@
 
         <!-- 3 Wireframe Swooping Trails -> Category Launch Targets -->
         <div class="wireframe-flight-lanes">
-          <a href="#cat-rc-trainer" class="flight-vector lane-a">
+          <a href="#storefront" class="flight-vector lane-a" data-jump-category="RC Trainer Aircraft">
             <div class="vector-trail" aria-hidden="true">
               <span class="dot-trail"></span>
               <img src="assets/ghibli-craft-cad.png" alt="RC aircraft" class="vector-craft" />
@@ -194,7 +194,7 @@
             </div>
           </a>
 
-          <a href="#cat-4d-aerobatic" class="flight-vector lane-b featured-4d">
+          <a href="#storefront" class="flight-vector lane-b featured-4d" data-jump-category="4D RC Aerobatic">
             <div class="vector-trail" aria-hidden="true">
               <span class="dot-trail"></span>
               <img src="assets/ghibli-craft-trainer.png" alt="ULTINOX 4D RC Aircraft" class="vector-craft" />
@@ -205,7 +205,7 @@
             </div>
           </a>
 
-          <a href="#cat-fpv-drone" class="flight-vector lane-c">
+          <a href="#storefront" class="flight-vector lane-c" data-jump-category="FPV Drone">
             <div class="vector-trail" aria-hidden="true">
               <span class="dot-trail"></span>
               <img src="assets/ghibli-craft-fpv.png" alt="FPV Drone" class="vector-craft" />
@@ -218,22 +218,22 @@
         </div>
 
         <div class="landing-cta-bar">
-          <a href="#storefront" class="chamfer-btn primary">EXPLORE ALL 4 DRONE CATEGORIES &amp; COURSES ↓</a>
-          <a href="#rd-garage" class="chamfer-btn">GARAGE R&amp;D (COMING NEXT)</a>
+          <a href="#storefront" class="chamfer-btn primary">BROWSE DRONE CATEGORIES ↓</a>
+          <a href="#courses-section" class="chamfer-btn">FLYING COURSES (BEG → ADV)</a>
+          <a href="#rd-garage" class="chamfer-btn">GARAGE R&amp;D</a>
         </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         PAGE 2: 6-CARD WIREFRAME STOREFRONT
-         (RC Trainer Aircraft | Trainer Drone | 4D RC Aerobatic | FPV Drone | Courses | Cart Checkout)
+         PAGE 2A: FLIPKART-STYLE DRONE CATEGORIES SHOWCASE (IMAGE + CATEGORY ONLY)
          ==================================================================== -->
     <section class="wireframe-grid-section" id="storefront" data-scroll-label="CATEGORIES">
       <div class="container">
         <div class="section-header-bar">
           <div>
-            <span class="kicker">/// DIRECT STOREFRONT &amp; ACADEMY CATALOGUE</span>
-            <h2 class="section-title">CATEGORIES, FLYING COURSES &amp; CHECKOUT.</h2>
+            <span class="kicker">/// DRONE &amp; AIRCRAFT CATEGORIES</span>
+            <h2 class="section-title">SELECT A DRONE CATEGORY.</h2>
           </div>
           <div class="search-filter-wrap">
             <input
@@ -246,124 +246,112 @@
           </div>
         </div>
 
-        <!-- 6-Card Grid mirroring Wireframe #2 -->
-        <div class="wireframe-six-grid">
-          <!-- Card 1: RC Trainer Aircraft -->
-          <article class="wf-card" id="cat-rc-trainer">
-            <div class="wf-card-head">
-              <span class="wf-index">01</span>
-              <div>
-                <h3>RC Trainer Aircraft</h3>
-                <span class="mono-dim">FIXED-WING BEGINNER AIRFRAMES</span>
-              </div>
-            </div>
-            <div class="wf-item-list" id="list-rc-trainer"></div>
-          </article>
+        <!-- Clean Flipkart-style Category Cards (1 showcase image + category name only) -->
+        <div class="flipkart-category-grid" id="categoryShowcaseGrid"></div>
 
-          <!-- Card 2: Trainer Drone -->
-          <article class="wf-card" id="cat-trainer-drone">
-            <div class="wf-card-head">
-              <span class="wf-index">02</span>
-              <div>
-                <h3>Trainer Drone</h3>
-                <span class="mono-dim">QUADCOPTER &amp; UTILITY TRAINERS</span>
-              </div>
+        <!-- Expanded Flipkart Shelf shown when a Category Card is clicked or searched -->
+        <div class="category-shelf" id="categoryShelf" hidden>
+          <div class="shelf-header">
+            <div>
+              <span class="kicker" style="margin-bottom:2px;">/// MODELS IN CATEGORY</span>
+              <h3 id="shelfCategoryTitle">RC Trainer Aircraft</h3>
             </div>
-            <div class="wf-item-list" id="list-trainer-drone"></div>
-          </article>
-
-          <!-- Card 3: 4D RC Aerobatic -->
-          <article class="wf-card" id="cat-4d-aerobatic">
-            <div class="wf-card-head">
-              <span class="wf-index">03</span>
-              <div>
-                <h3>4D RC Aerobatic</h3>
-                <span class="mono-dim">VARIABLE-PITCH &amp; HIGH-ALPHA JETS</span>
-              </div>
-            </div>
-            <div class="wf-item-list" id="list-4d-aerobatic"></div>
-          </article>
-
-          <!-- Card 4: FPV Drone -->
-          <article class="wf-card" id="cat-fpv-drone">
-            <div class="wf-card-head">
-              <span class="wf-index">04</span>
-              <div>
-                <h3>FPV Drone</h3>
-                <span class="mono-dim">5-INCH FREESTYLE &amp; DIGITAL HD</span>
-              </div>
-            </div>
-            <div class="wf-item-list" id="list-fpv-drone"></div>
-          </article>
-
-          <!-- Card 5: Courses (1) Beginner (2) Intermediate (3) Advanced) -->
-          <article class="wf-card" id="courses-card" data-scroll-label="COURSES">
-            <div class="wf-card-head">
-              <span class="wf-index">05</span>
-              <div>
-                <h3>Courses · How to Fly</h3>
-                <span class="mono-dim">BEGINNER TO ADVANCED PILOT TRACKS</span>
-              </div>
-            </div>
-            <div class="wf-item-list" id="list-courses"></div>
-          </article>
-
-          <!-- Card 6: Cart Checkout -> Address -> Payment -->
-          <article class="wf-card checkout-card" id="checkout-card" data-scroll-label="CHECKOUT">
-            <div class="wf-card-head">
-              <span class="wf-index">06</span>
-              <div>
-                <h3>Cart · Address · Payment</h3>
-                <span class="mono-dim">RAZORPAY SECURED INR CHECKOUT</span>
-              </div>
-            </div>
-
-            <div class="checkout-steps-bar">
-              <button type="button" class="step-pill active" data-chk-tab="cart">1. CART</button>
-              <button type="button" class="step-pill" data-chk-tab="address">2. ADDRESS</button>
-              <button type="button" class="step-pill" data-chk-tab="payment">3. PAYMENT</button>
-            </div>
-
-            <!-- Step 1: Cart -->
-            <div class="checkout-pane" id="pane-cart">
-              <div id="inlineCartItems" class="inline-cart-items"></div>
-              <div class="price-summary-box" id="inlinePriceSummary"></div>
-              <button type="button" class="chamfer-btn primary full-btn" id="toAddressStepBtn">
-                PROCEED TO ADDRESS →
-              </button>
-            </div>
-
-            <!-- Step 2: Address -->
-            <form class="checkout-pane" id="pane-address" hidden>
-              <div class="mini-grid">
-                <div class="field"><label for="chkName">FULL NAME</label><input id="chkName" required placeholder="Buyer full name" /></div>
-                <div class="field"><label for="chkPhone">MOBILE / WHATSAPP</label><input id="chkPhone" type="tel" required placeholder="+91 9XXXXXXXXX" /></div>
-              </div>
-              <div class="mini-grid">
-                <div class="field"><label for="chkEmail">EMAIL (FOR INVOICE)</label><input id="chkEmail" type="email" required placeholder="buyer@domain.in" /></div>
-                <div class="field"><label for="chkPincode">6-DIGIT PINCODE</label><input id="chkPincode" pattern="\d{6}" required placeholder="560001" /></div>
-              </div>
-              <div class="field"><label for="chkAddress">DELIVERY ADDRESS</label><input id="chkAddress" required placeholder="Flat, street, landmark" /></div>
-              <div class="mini-grid">
-                <div class="field"><label for="chkCity">CITY</label><input id="chkCity" required placeholder="Bengaluru" /></div>
-                <div class="field"><label for="chkState">STATE (GST SPLIT)</label><input id="chkState" required value="Karnataka" /></div>
-              </div>
-              <div class="field"><label for="chkGstin">GSTIN (OPTIONAL FOR BUSINESS TAX CREDIT)</label><input id="chkGstin" placeholder="29ABCDE1234F1Z5" /></div>
-              <label class="consent-row">
-                <input type="checkbox" id="chkConsent" required />
-                <span>I accept ULTINOX Terms, LiPo Shipping Rules &amp; DPDP Act 2023 processing.</span>
-              </label>
-              <button type="submit" class="chamfer-btn primary full-btn">REVIEW &amp; PAY SECURELY →</button>
-            </form>
-
-            <!-- Step 3: Payment Verification -->
-            <div class="checkout-pane" id="pane-payment" hidden>
-              <div id="paymentReviewBox" class="payment-review-box">
-                <p class="mono-dim">Complete Step 1 (Cart) &amp; Step 2 (Address) to generate a server-verified payment order.</p>
-              </div>
-            </div>
-          </article>
+            <div class="shelf-controls" id="shelfCatPills"></div>
+            <button type="button" class="mini-btn" id="closeCategoryShelfBtn">✕ CLOSE</button>
+          </div>
+          <div class="shelf-product-grid" id="shelfProductGrid"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 2B: SEPARATE FLYING COURSES SECTION (BEGINNER TO ADVANCED)
+         ==================================================================== -->
+    <section class="content-band" id="courses-section" data-scroll-label="COURSES">
+      <div class="container">
+        <div class="section-header-bar">
+          <div>
+            <span class="kicker">/// PILOT ACADEMY · HOW TO FLY A DRONE</span>
+            <h2 class="section-title">BEGINNER TO ADVANCED FLYING COURSES.</h2>
+          </div>
+          <a href="#queries" class="chamfer-btn">ASK ABOUT NEXT BATCH →</a>
+        </div>
+        <div class="courses-cards-grid" id="coursesGrid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PAGE 2C: DEDICATED CART -> ADDRESS -> PAYMENT CHECKOUT
+         ==================================================================== -->
+    <section class="content-band" id="checkout-section" data-scroll-label="CHECKOUT">
+      <div class="container checkout-layout">
+        <div>
+          <span class="kicker">/// DIRECT PURCHASE DESK</span>
+          <h2 class="section-title">CART · ADDRESS · SECURED PAYMENT.</h2>
+          <p class="band-copy" style="margin-top:10px;">
+            Review your selected drones or DIY kits, enter your delivery address &amp; pincode for automated GST split (`CGST+SGST` / `IGST`), and pay via HMAC-verified Razorpay Checkout.
+          </p>
+          <div class="contact-table">
+            <div class="contact-row"><span>SHIPPING RULE</span><strong>Free courier above ₹25,000</strong></div>
+            <div class="contact-row"><span>LIPO SAFETY</span><strong>Compliant surface dispatch pan-India</strong></div>
+            <div class="contact-row"><span>INVOICING</span><strong>Automated INR Tax Invoice</strong></div>
+          </div>
+        </div>
+
+        <article class="wf-card checkout-card" id="checkout-card">
+          <div class="wf-card-head">
+            <span class="wf-index">PAY</span>
+            <div>
+              <h3>Order Checkout</h3>
+              <span class="mono-dim">RAZORPAY SECURED INR CHECKOUT</span>
+            </div>
+          </div>
+
+          <div class="checkout-steps-bar">
+            <button type="button" class="step-pill active" data-chk-tab="cart">1. CART</button>
+            <button type="button" class="step-pill" data-chk-tab="address">2. ADDRESS</button>
+            <button type="button" class="step-pill" data-chk-tab="payment">3. PAYMENT</button>
+          </div>
+
+          <!-- Step 1: Cart -->
+          <div class="checkout-pane" id="pane-cart">
+            <div id="inlineCartItems" class="inline-cart-items"></div>
+            <div class="price-summary-box" id="inlinePriceSummary"></div>
+            <button type="button" class="chamfer-btn primary full-btn" id="toAddressStepBtn">
+              PROCEED TO ADDRESS →
+            </button>
+          </div>
+
+          <!-- Step 2: Address -->
+          <form class="checkout-pane" id="pane-address" hidden>
+            <div class="mini-grid">
+              <div class="field"><label for="chkName">FULL NAME</label><input id="chkName" required placeholder="Buyer full name" /></div>
+              <div class="field"><label for="chkPhone">MOBILE / WHATSAPP</label><input id="chkPhone" type="tel" required placeholder="+91 9XXXXXXXXX" /></div>
+            </div>
+            <div class="mini-grid">
+              <div class="field"><label for="chkEmail">EMAIL (FOR INVOICE)</label><input id="chkEmail" type="email" required placeholder="buyer@domain.in" /></div>
+              <div class="field"><label for="chkPincode">6-DIGIT PINCODE</label><input id="chkPincode" pattern="\d{6}" required placeholder="560001" /></div>
+            </div>
+            <div class="field"><label for="chkAddress">DELIVERY ADDRESS</label><input id="chkAddress" required placeholder="Flat, street, landmark" /></div>
+            <div class="mini-grid">
+              <div class="field"><label for="chkCity">CITY</label><input id="chkCity" required placeholder="Bengaluru" /></div>
+              <div class="field"><label for="chkState">STATE (GST SPLIT)</label><input id="chkState" required value="Karnataka" /></div>
+            </div>
+            <div class="field"><label for="chkGstin">GSTIN (OPTIONAL FOR BUSINESS TAX CREDIT)</label><input id="chkGstin" placeholder="29ABCDE1234F1Z5" /></div>
+            <label class="consent-row">
+              <input type="checkbox" id="chkConsent" required />
+              <span>I accept ULTINOX Terms, LiPo Shipping Rules &amp; DPDP Act 2023 processing.</span>
+            </label>
+            <button type="submit" class="chamfer-btn primary full-btn">REVIEW &amp; PAY SECURELY →</button>
+          </form>
+
+          <!-- Step 3: Payment Verification -->
+          <div class="checkout-pane" id="pane-payment" hidden>
+            <div id="paymentReviewBox" class="payment-review-box">
+              <p class="mono-dim">Complete Step 1 (Cart) &amp; Step 2 (Address) to generate a server-verified payment order.</p>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 

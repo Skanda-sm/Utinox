@@ -58,6 +58,7 @@
   let state = {
     catalog: { ...FALLBACK_DATA },
     searchQuery: "",
+    activeCategory: null,
     cart: JSON.parse(localStorage.getItem("ultinox_cart_v1") || "[]"),
     checkoutTab: "cart",
     pendingOrder: null,
@@ -386,61 +387,112 @@
   }
 
   // =========================================================================
-  // 3. WIREFRAME RENDERING (4 DRONE CATEGORIES + COURSES + R&D)
+  // 3. FLIPKART-STYLE DRONE CATEGORIES + SHELF + SEPARATE COURSES + R&D
   // =========================================================================
-  const CATEGORY_MAP = [
-    { name: "RC Trainer Aircraft", targetId: "list-rc-trainer" },
-    { name: "Trainer Drone", targetId: "list-trainer-drone" },
-    { name: "4D RC Aerobatic", targetId: "list-4d-aerobatic" },
-    { name: "FPV Drone", targetId: "list-fpv-drone" }
+  const CATEGORY_META = [
+    { name: "RC Trainer Aircraft", code: "01 / FIXED-WING", desc: "Beginner high-wing airframes built for stable solo flights." },
+    { name: "Trainer Drone", code: "02 / MULTI-ROTOR", desc: "GPS-stabilized quadcopters and utility payload trainers." },
+    { name: "4D RC Aerobatic", code: "03 / 4D AEROBATIC", desc: "Variable-pitch reverse-thrust jets for extreme maneuvers." },
+    { name: "FPV Drone", code: "04 / DIGITAL FPV", desc: "T700 carbon freestyle racers and 1080p cine quads." }
   ];
+
+  function renderCategoryShelf() {
+    const shelf = $("categoryShelf");
+    const grid = $("shelfProductGrid");
+    const titleEl = $("shelfCategoryTitle");
+    const pillsEl = $("shelfCatPills");
+    if (!shelf || !grid || !titleEl) return;
+
+    const q = state.searchQuery.trim().toLowerCase();
+    const shouldShow = Boolean(state.activeCategory || q);
+    shelf.hidden = !shouldShow;
+    if (!shouldShow) return;
+
+    const activeCat = state.activeCategory;
+    titleEl.textContent = q
+      ? `Search results for "${state.searchQuery.trim()}"`
+      : activeCat || "All Categories";
+
+    if (pillsEl) {
+      pillsEl.innerHTML = CATEGORY_META.map(
+        (c) => `<button type="button" class="mini-btn ${c.name === activeCat && !q ? "primary" : ""}" data-open-category="${esc(c.name)}">${esc(c.name)}</button>`
+      ).join("");
+    }
+
+    const items = state.catalog.products.filter((p) => {
+      if (q) {
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.sku.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q)
+        );
+      }
+      return p.category === activeCat;
+    });
+
+    if (!items.length) {
+      grid.innerHTML = `<p class="mono-dim">No matching drones found.</p>`;
+      return;
+    }
+
+    grid.innerHTML = items
+      .map(
+        (p, i) => `
+        <div class="fk-prod-card">
+          <div class="fk-prod-media">
+            <img src="${esc(p.primary_image)}" alt="${esc(p.name)}" loading="lazy" />
+          </div>
+          <div class="wf-item-info">
+            <span class="mono-dim">${esc(p.sku)} · ${esc(p.category)}</span>
+            <div class="wf-item-title">${i + 1}) ${esc(p.name)}</div>
+            <p style="margin:2px 0;font-size:12.5px;color:var(--muted);">${esc(p.summary)}</p>
+            <div class="wf-item-sub" style="margin-top:4px;">
+              <strong style="font-size:16px;color:#fff;">${formatINRFromPaise(p.price_paise)}</strong>
+              <span>${p.stock_qty > 0 ? `${p.stock_qty} in stock` : "OUT OF STOCK"}</span>
+            </div>
+            <div class="wf-item-btns" style="margin-top:8px;">
+              <button type="button" class="mini-btn primary" data-add-sku="${esc(p.sku)}" ${p.stock_qty < 1 ? "disabled" : ""}>+ ADD TO CART</button>
+              <button type="button" class="mini-btn" data-spec-sku="${esc(p.sku)}">DETAILS</button>
+            </div>
+          </div>
+        </div>`
+      )
+      .join("");
+  }
 
   function renderCatalog() {
     const q = state.searchQuery.trim().toLowerCase();
     const { products, courses, rdProjects } = state.catalog;
 
-    for (const cat of CATEGORY_MAP) {
-      const container = $(cat.targetId);
-      if (!container) continue;
-      const items = products.filter(
-        (p) =>
-          p.category === cat.name &&
-          (!q ||
-            p.name.toLowerCase().includes(q) ||
-            p.sku.toLowerCase().includes(q) ||
-            p.category.toLowerCase().includes(q))
-      );
-
-      if (!items.length) {
-        container.innerHTML = `<p class="mono-dim" style="padding:12px;">No matching models in ${esc(cat.name)}.</p>`;
-        continue;
-      }
-
-      container.innerHTML = items
-        .map(
-          (p, i) => `
-          <div class="wf-item-row">
-            <div class="wf-thumb">
-              <img src="${esc(p.primary_image)}" alt="${esc(p.name)}" loading="lazy" />
+    // 4 Flipkart-style Category Cards (1 showcase drone image + category name only)
+    const catGrid = $("categoryShowcaseGrid");
+    if (catGrid) {
+      catGrid.innerHTML = CATEGORY_META.map((cat) => {
+        const catItems = products.filter((p) => p.category === cat.name);
+        const leadImg = catItems[0]?.primary_image || "WhatsApp Image 2026-12-15 at 13.58.37.jpeg";
+        const isActive = state.activeCategory === cat.name;
+        return `
+          <button type="button" class="fk-cat-card ${isActive ? "active" : ""}" data-open-category="${esc(cat.name)}">
+            <div class="fk-cat-media">
+              <img src="${esc(leadImg)}" alt="${esc(cat.name)}" loading="lazy" />
             </div>
-            <div class="wf-item-info">
-              <div class="wf-item-title">${i + 1}) ${esc(p.name)}</div>
-              <div class="wf-item-sub">
-                <span>${formatINRFromPaise(p.price_paise)}</span>
-                <span>${p.stock_qty > 0 ? `${p.stock_qty} in stock` : "OUT OF STOCK"}</span>
-              </div>
-              <div class="wf-item-btns">
-                <button type="button" class="mini-btn primary" data-add-sku="${esc(p.sku)}" ${p.stock_qty < 1 ? "disabled" : ""}>+ ADD TO CART</button>
-                <button type="button" class="mini-btn" data-spec-sku="${esc(p.sku)}">DETAILS</button>
+            <div class="fk-cat-body">
+              <span class="kicker" style="margin-bottom:2px;">${esc(cat.code)}</span>
+              <h3>${esc(cat.name)}</h3>
+              <p class="mono-dim" style="margin:0;line-height:1.45;">${esc(cat.desc)}</p>
+              <div class="fk-cat-foot">
+                <span>${catItems.length} ${catItems.length === 1 ? "MODEL" : "MODELS"}</span>
+                <span>VIEW CATEGORY →</span>
               </div>
             </div>
-          </div>`
-        )
-        .join("");
+          </button>`;
+      }).join("");
     }
 
-    // Card 5: Courses (1) Beginner -> 2) Intermediate -> 3) Advanced)
-    const coursesBox = $("list-courses");
+    renderCategoryShelf();
+
+    // Separate Flying Courses Section (Beginner -> Intermediate -> Advanced)
+    const coursesBox = $("coursesGrid");
     if (coursesBox) {
       const filteredCourses = courses.filter(
         (c) => !q || c.title.toLowerCase().includes(q) || c.level.toLowerCase().includes(q)
@@ -448,26 +500,27 @@
       coursesBox.innerHTML = filteredCourses
         .map(
           (c, i) => `
-          <div class="wf-item-row">
-            <div class="wf-thumb" style="background:#0c121e;padding:0;">
+          <article class="course-card">
+            <div class="course-media">
               <img src="${esc(c.cover_image)}" alt="${esc(c.title)}" loading="lazy" />
             </div>
-            <div class="wf-item-info">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <div class="course-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <span class="level-pill">${esc(c.level.toUpperCase())}</span>
-                <span class="mono-dim">${c.seats_left} seats</span>
+                <span class="mono-dim">${c.seats_left} seats left</span>
               </div>
-              <div class="wf-item-title">${i + 1}) ${esc(c.title)}</div>
+              <h3>${i + 1}) ${esc(c.title)}</h3>
+              <p>${esc(c.summary)}</p>
               <div class="wf-item-sub">
-                <span>${formatINRFromPaise(c.fee_paise)}</span>
+                <strong style="font-size:16px;color:#fff;">${formatINRFromPaise(c.fee_paise)}</strong>
                 <span>${esc(c.duration)}</span>
               </div>
-              <div class="wf-item-btns">
-                <button type="button" class="mini-btn primary" data-book-course="${c.id}">ENROLL NOW</button>
-                <button type="button" class="mini-btn" data-course-info="${c.id}">SYLLABUS</button>
+              <div class="wf-item-btns" style="margin-top:8px;">
+                <button type="button" class="chamfer-btn primary" data-book-course="${c.id}">ENROLL →</button>
+                <button type="button" class="chamfer-btn" data-course-info="${c.id}">SYLLABUS</button>
               </div>
             </div>
-          </div>`
+          </article>`
         )
         .join("");
     }
@@ -880,6 +933,23 @@
     }
 
     document.addEventListener("click", (e) => {
+      const catBtn = e.target.closest("[data-open-category]");
+      if (catBtn) {
+        const name = catBtn.dataset.openCategory;
+        state.searchQuery = "";
+        const searchEl = $("catalogSearchInput");
+        if (searchEl) searchEl.value = "";
+        state.activeCategory = state.activeCategory === name && !catBtn.closest("#shelfCatPills") ? null : name;
+        renderCatalog();
+        if (state.activeCategory) $("categoryShelf")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      const jumpLink = e.target.closest("[data-jump-category]");
+      if (jumpLink) {
+        state.activeCategory = jumpLink.dataset.jumpCategory;
+        renderCatalog();
+      }
+
       const addBtn = e.target.closest("[data-add-sku]");
       if (addBtn) addToCart(addBtn.dataset.addSku);
 
@@ -897,6 +967,14 @@
 
       const tabBtn = e.target.closest("[data-chk-tab]");
       if (tabBtn) switchCheckoutTab(tabBtn.dataset.chkTab);
+    });
+
+    $("closeCategoryShelfBtn")?.addEventListener("click", () => {
+      state.activeCategory = null;
+      state.searchQuery = "";
+      const searchEl = $("catalogSearchInput");
+      if (searchEl) searchEl.value = "";
+      renderCatalog();
     });
 
     $("toAddressStepBtn")?.addEventListener("click", () => {
