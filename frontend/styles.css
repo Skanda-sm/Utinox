@@ -240,6 +240,9 @@ a {
   right: 0;
   z-index: 3;
   pointer-events: none;
+  perspective: 1200px;
+  perspective-origin: 50% 46%;
+  transform-style: preserve-3d;
 }
 
 .flyby-lane.lane-1 { top: 17%; }
@@ -250,33 +253,68 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  transform: translate3d(-44vw, 0, 0);
+  transform: translate3d(-44vw, 0, -280px);
+  transform-style: preserve-3d;
   will-change: transform, opacity;
   opacity: 0;
 }
 
 .flight-intro-overlay.playing .flyby-craft.craft-1 {
-  animation: flyLeftToRight 2.35s cubic-bezier(0.22, 0.72, 0.28, 1) 0.08s forwards;
+  animation: flyLeftToRight 2.45s cubic-bezier(0.22, 0.72, 0.28, 1) 0.08s forwards;
 }
 .flight-intro-overlay.playing .flyby-craft.craft-2 {
-  animation: flyLeftToRightBanner 2.75s cubic-bezier(0.24, 0.74, 0.26, 1) 0.42s forwards;
+  animation: flyLeftToRightBanner 2.85s cubic-bezier(0.24, 0.74, 0.26, 1) 0.38s forwards;
 }
 .flight-intro-overlay.playing .flyby-craft.craft-3 {
-  animation: flyLeftToRight 2.35s cubic-bezier(0.22, 0.72, 0.28, 1) 0.85s forwards;
+  animation: flyLeftToRightLow 2.45s cubic-bezier(0.22, 0.72, 0.28, 1) 0.82s forwards;
 }
 
 @keyframes flyLeftToRight {
-  0% { transform: translate3d(-42vw, 18px, 0) scale(0.86) rotate(-3deg); opacity: 0; }
-  16% { opacity: 1; }
-  52% { transform: translate3d(26vw, -6px, 0) scale(1.03) rotate(1deg); opacity: 1; }
-  100% { transform: translate3d(114vw, -16px, 0) scale(0.95) rotate(2deg); opacity: 0.15; }
+  0% {
+    transform: translate3d(-42vw, 34px, -380px) rotateY(-24deg) rotateX(12deg) rotateZ(-6deg) scale(0.82);
+    opacity: 0;
+  }
+  18% { opacity: 1; }
+  52% {
+    transform: translate3d(26vw, -12px, 85px) rotateY(8deg) rotateX(-5deg) rotateZ(2deg) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(114vw, -36px, -160px) rotateY(22deg) rotateX(-10deg) rotateZ(5deg) scale(0.92);
+    opacity: 0.15;
+  }
+}
+
+@keyframes flyLeftToRightLow {
+  0% {
+    transform: translate3d(-42vw, -22px, -360px) rotateY(-20deg) rotateX(-10deg) rotateZ(-4deg) scale(0.84);
+    opacity: 0;
+  }
+  18% { opacity: 1; }
+  52% {
+    transform: translate3d(26vw, 8px, 75px) rotateY(10deg) rotateX(4deg) rotateZ(-1.5deg) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(114vw, 24px, -150px) rotateY(24deg) rotateX(9deg) rotateZ(3deg) scale(0.93);
+    opacity: 0.15;
+  }
 }
 
 @keyframes flyLeftToRightBanner {
-  0% { transform: translate3d(-66vw, 14px, 0) scale(0.92) rotate(-1.5deg); opacity: 0; }
-  14% { opacity: 1; }
-  52% { transform: translate3d(14vw, -4px, 0) scale(1.04) rotate(0.6deg); opacity: 1; }
-  100% { transform: translate3d(112vw, -14px, 0) scale(0.97) rotate(1.2deg); opacity: 0.15; }
+  0% {
+    transform: translate3d(-66vw, 18px, -340px) rotateY(-18deg) rotateX(8deg) rotateZ(-2.2deg) scale(0.86);
+    opacity: 0;
+  }
+  15% { opacity: 1; }
+  52% {
+    transform: translate3d(14vw, -6px, 90px) rotateY(5deg) rotateX(-3deg) rotateZ(0.8deg) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(112vw, -22px, -140px) rotateY(16deg) rotateX(-6deg) rotateZ(1.8deg) scale(0.94);
+    opacity: 0.15;
+  }
 }
 
 .flyby-trail {

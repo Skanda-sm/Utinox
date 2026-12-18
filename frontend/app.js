@@ -326,14 +326,14 @@
     }
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x040507, 0.032);
-    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-    camera.position.set(0, 0.35, 8.6);
+    scene.fog = new THREE.FogExp2(0x040507, 0.03);
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    camera.position.set(0, 0.42, 8.8);
 
     const grid = new THREE.GridHelper(32, 34, 0x2f74ff, 0x0f1a2d);
     grid.position.y = -2.45;
     grid.material.transparent = true;
-    grid.material.opacity = 0.26;
+    grid.material.opacity = 0.28;
     scene.add(grid);
 
     const pCount = 700;
@@ -347,9 +347,47 @@
     pGeo.setAttribute("position", new THREE.BufferAttribute(pArr, 3));
     const particles = new THREE.Points(
       pGeo,
-      new THREE.PointsMaterial({ color: 0x7cc4ff, size: 0.045, transparent: true, opacity: 0.45 })
+      new THREE.PointsMaterial({ color: 0x7cc4ff, size: 0.05, transparent: true, opacity: 0.48 })
     );
     scene.add(particles);
+
+    const flightCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(1.1, 0.26, 0.72),
+      new THREE.Vector3(-1.35, -0.22, 2.35),
+      new THREE.Vector3(1.55, 0.65, -2.05),
+      new THREE.Vector3(-1.05, 0.44, 1.85),
+      new THREE.Vector3(1.25, -0.14, -0.95),
+      new THREE.Vector3(0.45, 0.52, -2.35)
+    ]);
+    const pathLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(flightCurve.getPoints(140)),
+      new THREE.LineBasicMaterial({ color: 0x4e7ab8, transparent: true, opacity: 0.16 })
+    );
+    scene.add(pathLine);
+
+    const shCanvas = document.createElement("canvas");
+    shCanvas.width = 128;
+    shCanvas.height = 128;
+    const shCtx = shCanvas.getContext("2d");
+    if (shCtx) {
+      const shGrad = shCtx.createRadialGradient(64, 64, 6, 64, 64, 62);
+      shGrad.addColorStop(0, "rgba(78, 122, 184, 0.28)");
+      shGrad.addColorStop(0.55, "rgba(18, 34, 62, 0.12)");
+      shGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      shCtx.fillStyle = shGrad;
+      shCtx.fillRect(0, 0, 128, 128);
+    }
+    const shadowDisc = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.4, 3.0),
+      new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(shCanvas),
+        transparent: true,
+        depthWrite: false
+      })
+    );
+    shadowDisc.rotation.x = -Math.PI / 2;
+    shadowDisc.position.set(1.1, -2.43, 0.72);
+    scene.add(shadowDisc);
 
     const rotorTex2 = createSpinningRotorTexture(2);
     const rotorTex3 = createSpinningRotorTexture(3);
@@ -394,7 +432,7 @@
 
       const rotors = spec.rotors.map((rCfg) => {
         const holder = new THREE.Group();
-        holder.position.set((rCfg.u - 0.5) * PLANE_W, (0.5 - rCfg.v) * PLANE_H, 0.07);
+        holder.position.set((rCfg.u - 0.5) * PLANE_W, (0.5 - rCfg.v) * PLANE_H, 0.14);
         holder.rotation.set(rCfg.rx, rCfg.ry, 0);
 
         const dia = rCfg.r * PLANE_W * 2;
@@ -433,6 +471,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight, false);
       camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
       camera.updateProjectionMatrix();
+      pathLine.scale.x = Math.min(1, Math.max(0.5, camera.aspect * 0.85));
     }
     window.addEventListener("resize", resize);
     resize();
@@ -462,30 +501,79 @@
     window.addEventListener("scroll", syncScrollUI, { passive: true });
     syncScrollUI();
 
+    let pointerX = 0;
+    let pointerY = 0;
+    let smoothPX = 0;
+    let smoothPY = 0;
+    window.addEventListener(
+      "pointermove",
+      (ev) => {
+        pointerX = (ev.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+        pointerY = (ev.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      },
+      { passive: true }
+    );
+
     let smoothScroll = 0;
     let t = 0;
+    const gridCellStep = 32 / 34;
     function animate() {
       t += 0.016;
-      smoothScroll += (scrollRatio - smoothScroll) * 0.08;
+      const prevScroll = smoothScroll;
+      smoothScroll += (scrollRatio - smoothScroll) * 0.075;
+      const scrollVel = smoothScroll - prevScroll;
+      smoothPX += (pointerX - smoothPX) * 0.06;
+      smoothPY += (pointerY - smoothPY) * 0.06;
+
+      const u = Math.max(0.001, Math.min(0.999, smoothScroll));
+      const curvePos = flightCurve.getPointAt(u);
+      const tangent = flightCurve.getTangentAt(u);
+      const xSpan = Math.min(1, Math.max(0.5, camera.aspect * 0.85));
 
       if (aircraft) {
-        // Real floating 3D flight + smooth banked perspective across the dark sky while scrolling
-        const swayX = 1.05 - Math.sin(smoothScroll * Math.PI * 1.4) * 1.65;
-        const hoverY = Math.sin(t * 2.1) * 0.14 + Math.cos(t * 1.1) * 0.05;
-        aircraft.root.position.set(swayX, 0.12 + hoverY, Math.sin(smoothScroll * Math.PI) * 0.45);
+        // Real 3D spline corridor flight + banked turning along Z depth
+        const floatX = Math.sin(t * 0.72) * 0.16;
+        const floatY = Math.sin(t * 1.9) * 0.12 + Math.cos(t * 1.05) * 0.05;
+        const floatZ = Math.cos(t * 0.64) * 0.18;
+        const ax = curvePos.x * xSpan + floatX;
+        const ay = curvePos.y + floatY;
+        const az = curvePos.z + floatZ;
+        aircraft.root.position.set(ax, ay, az);
 
-        aircraft.root.rotation.y = Math.sin(smoothScroll * Math.PI * 2 + t * 0.35) * 0.28;
-        aircraft.root.rotation.x = 0.08 * Math.sin(t * 1.4 + smoothScroll * Math.PI) - smoothScroll * 0.08;
-        aircraft.root.rotation.z = -0.1 * Math.cos(smoothScroll * Math.PI * 1.5 + t * 0.5);
+        const rawYaw = tangent.x * 0.36 + Math.sin(t * 0.55) * 0.14 + smoothPX * 0.16;
+        const rawPitch = -tangent.y * 0.26 + Math.sin(t * 1.35) * 0.05 - smoothPY * 0.08 - scrollVel * 1.3;
+        const rawRoll = -tangent.x * 0.32 - Math.cos(t * 0.72) * 0.07 - smoothPX * 0.12;
+        aircraft.root.rotation.y = Math.max(-0.36, Math.min(0.36, rawYaw));
+        aircraft.root.rotation.x = Math.max(-0.26, Math.min(0.26, rawPitch));
+        aircraft.root.rotation.z = Math.max(-0.28, Math.min(0.28, rawRoll));
 
+        const altFactor = Math.max(0.45, 1.15 - (ay + 0.6) * 0.18);
+        shadowDisc.position.set(ax, -2.43, az);
+        shadowDisc.scale.set(altFactor, altFactor, 1);
+
+        const throttleBoost = Math.min(0.18, Math.abs(scrollVel) * 4.2 + smoothScroll * 0.1);
         aircraft.rotors.forEach((r) => {
-          r.mesh.rotation.z += (r.speed + smoothScroll * 0.14) * r.dir;
+          r.mesh.rotation.z += (r.speed + throttleBoost) * r.dir;
         });
       }
 
-      grid.position.z = ((t * 1.05 + smoothScroll * 6) % 1) * 0.85;
-      camera.position.y = 0.35 + Math.sin(smoothScroll * Math.PI) * 0.45;
-      camera.lookAt(0.3, 0, 0);
+      const posAttr = pGeo.getAttribute("position");
+      const zSpeed = 0.02 + Math.min(0.18, Math.abs(scrollVel) * 6.5);
+      for (let i = 0; i < pCount; i++) {
+        let pz = posAttr.array[i * 3 + 2] + zSpeed;
+        if (pz > 10) pz -= 24;
+        posAttr.array[i * 3 + 2] = pz;
+      }
+      posAttr.needsUpdate = true;
+
+      grid.position.z = ((t * 1.15 + smoothScroll * 6) % gridCellStep);
+      const camBaseZ = camera.aspect < 0.8 ? 11.2 : 8.8;
+      camera.position.set(
+        curvePos.x * 0.32 * xSpan + smoothPX * 0.85,
+        0.44 + curvePos.y * 0.25 - smoothPY * 0.42 + Math.sin(smoothScroll * Math.PI) * 0.35,
+        camBaseZ - Math.sin(smoothScroll * Math.PI) * 0.9
+      );
+      camera.lookAt(curvePos.x * 0.42 * xSpan, curvePos.y * 0.32, curvePos.z * 0.32);
       renderer.render(scene, camera);
 
       if (!prefersReducedMotion) requestAnimationFrame(animate);
