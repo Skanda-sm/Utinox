@@ -196,76 +196,176 @@
   }
 
   // =========================================================================
-  // 2. PERSISTENT 3D THREE.JS SCROLL BACKGROUND (ONLY THE 3D DRONE WHILE SCROLLING)
+  // 2. PERSISTENT 3D THREE.JS SCROLL BACKGROUND (MODEL 3: HYBRID VTOL WING)
   // =========================================================================
+  function createPropeller(bladeCount, radius, bladeWidth, bladeMat, tipMat, hubMat) {
+    const THREE = window.THREE;
+    const grp = new THREE.Group();
+    const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.19, 16), hubMat);
+    spinner.position.y = 0.07;
+    grp.add(spinner);
+
+    for (let i = 0; i < bladeCount; i++) {
+      const arm = new THREE.Group();
+      arm.rotation.y = (i * Math.PI * 2) / bladeCount;
+
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(radius, 0.015, bladeWidth), bladeMat);
+      blade.position.x = radius * 0.5;
+      blade.rotation.x = 0.18;
+
+      const tip = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.11, 0.018, bladeWidth * 0.92), tipMat);
+      tip.position.x = radius * 0.95;
+      tip.rotation.x = 0.18;
+
+      arm.add(blade, tip);
+      grp.add(arm);
+    }
+    return grp;
+  }
+
+  function createWingGeometry(sideSign) {
+    const THREE = window.THREE;
+    const s = new THREE.Shape();
+    s.moveTo(sideSign * 0.24, 0.42);
+    s.lineTo(sideSign * 2.85, -0.34);
+    s.lineTo(sideSign * 2.85, -0.78);
+    s.lineTo(sideSign * 0.24, -0.72);
+    s.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(s, {
+      depth: 0.065,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      steps: 1,
+      bevelSize: 0.025,
+      bevelThickness: 0.022
+    });
+    geo.rotateX(-Math.PI / 2);
+    return geo;
+  }
+
   function createDroneMeshGroup() {
     const THREE = window.THREE;
     const root = new THREE.Group();
 
-    const hullMat = new THREE.MeshStandardMaterial({ color: 0x161d28, roughness: 0.35, metalness: 0.72 });
-    const canopyMat = new THREE.MeshStandardMaterial({ color: 0xd93038, roughness: 0.28, metalness: 0.3 });
-    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x1f2736, roughness: 0.44, metalness: 0.65 });
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0x4e7ab8, emissive: 0x1b4799, emissiveIntensity: 0.85, roughness: 0.25 });
-    const metalMat = new THREE.MeshStandardMaterial({ color: 0x9ab0ca, roughness: 0.24, metalness: 0.9 });
+    const titaniumMat = new THREE.MeshStandardMaterial({ color: 0x454e5c, roughness: 0.34, metalness: 0.72 });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x1a2029, roughness: 0.42, metalness: 0.65 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x4e7ab8, emissive: 0x1d4d9e, emissiveIntensity: 0.72, roughness: 0.28, metalness: 0.55 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xb6c4d6, roughness: 0.22, metalness: 0.92 });
+    const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x262d38, roughness: 0.3, metalness: 0.85 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x0d1b30, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.76 });
+    const lensMat = new THREE.MeshStandardMaterial({ color: 0x67c2ff, emissive: 0x2f74ff, emissiveIntensity: 0.85, roughness: 0.15, metalness: 0.4 });
+    const bladeMat = new THREE.MeshStandardMaterial({ color: 0x151922, roughness: 0.35, metalness: 0.65 });
+    const bladeTipMat = new THREE.MeshStandardMaterial({ color: 0xd9e4f5, roughness: 0.3, metalness: 0.4 });
 
-    const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.34, 2.05), hullMat);
-    const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.26, 1.54), canopyMat);
-    canopy.position.set(0, 0.28, -0.05);
+    // Sculpted blended fuselage via Lathe profile
+    const profile = [
+      new THREE.Vector2(0.02, -2.05),
+      new THREE.Vector2(0.14, -1.75),
+      new THREE.Vector2(0.26, -1.1),
+      new THREE.Vector2(0.38, -0.25),
+      new THREE.Vector2(0.41, 0.55),
+      new THREE.Vector2(0.36, 1.3),
+      new THREE.Vector2(0.28, 1.72),
+      new THREE.Vector2(0.04, 1.84)
+    ];
+    const hullGeo = new THREE.LatheGeometry(profile, 28);
+    hullGeo.rotateX(Math.PI / 2);
+    hullGeo.scale(1.08, 0.72, 1.0);
+    const fuselage = new THREE.Mesh(hullGeo, titaniumMat);
+    root.add(fuselage);
 
-    const mastStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.45, 10), metalMat);
-    mastStem.position.set(0, 0.62, -0.45);
-    const mastPuck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.08, 16), steelMat);
-    mastPuck.position.set(0, 0.85, -0.45);
+    // Top carbon stealth avionics fairing
+    const fairingGeo = new THREE.CylinderGeometry(0.16, 0.31, 1.9, 16);
+    fairingGeo.rotateX(Math.PI / 2);
+    fairingGeo.scale(1.05, 0.52, 1.0);
+    const fairing = new THREE.Mesh(fairingGeo, carbonMat);
+    fairing.position.set(0, 0.16, 0.35);
+    root.add(fairing);
 
-    const tank = new THREE.Mesh(
-      new THREE.BoxGeometry(1.02, 0.44, 1.3),
-      new THREE.MeshPhysicalMaterial({ color: 0xdbe6f6, transparent: true, opacity: 0.84, roughness: 0.25 })
-    );
-    tank.position.set(0, -0.4, 0);
+    // Aft steel-blue collar band
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.024, 10, 28), steelMat);
+    collar.scale.set(1.05, 0.74, 1);
+    collar.position.set(0, 0, -1.05);
+    root.add(collar);
 
-    root.add(chassis, canopy, mastStem, mastPuck, tank);
+    // Nose EO/IR Gimbal Glass Sensor Turret
+    const turret = new THREE.Group();
+    turret.position.set(0, -0.05, 1.88);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.27, 24, 24), glassMat);
+    const camHousing = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.22), darkMetalMat);
+    const mainLens = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.1, 16), lensMat);
+    mainLens.rotation.x = Math.PI / 2;
+    mainLens.position.set(0, 0.06, 0.11);
+    const irLens = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 16), lensMat);
+    irLens.rotation.x = Math.PI / 2;
+    irLens.position.set(0, -0.08, 0.1);
+    turret.add(dome, camHousing, mainLens, irLens);
+    root.add(turret);
 
-    [-0.76, 0.76].forEach((sx) => {
-      const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.2, 10), carbonMat);
-      skid.rotation.x = Math.PI / 2;
-      skid.position.set(sx, -0.78, 0);
-      root.add(skid);
+    // Swept Left & Right Blended Composite Wings + Steel-Blue Tip Stripes
+    const rightWing = new THREE.Mesh(createWingGeometry(1), titaniumMat);
+    const leftWing = new THREE.Mesh(createWingGeometry(-1), titaniumMat);
+    rightWing.position.set(0, 0.02, 0.05);
+    leftWing.position.set(0, 0.02, 0.05);
+    root.add(rightWing, leftWing);
+
+    [-1, 1].forEach((side) => {
+      const tipStripe = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.072, 0.36), steelMat);
+      tipStripe.position.set(side * 2.52, 0.05, -0.45);
+      tipStripe.rotation.y = side * -0.26;
+      root.add(tipStripe);
     });
 
-    const rotors = [];
-    [
-      { x: -1, z: 1 },
-      { x: 1, z: 1 },
-      { x: -1, z: -1 },
-      { x: 1, z: -1 }
-    ].forEach((cfg) => {
-      const armPivot = new THREE.Group();
-      armPivot.position.set(cfg.x * 0.6, 0.05, cfg.z * 0.72);
-      const dx = cfg.x * 1.18;
-      const dz = cfg.z * 1.18;
-      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, Math.hypot(dx, dz), 12), carbonMat);
-      tube.position.set(dx * 0.5, 0, dz * 0.5);
-      tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, 0, dz).normalize());
-      const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.16, 14), metalMat);
-      motor.position.set(dx, 0.08, dz);
-
-      const rotor = new THREE.Group();
-      rotor.position.set(dx, 0.21, dz);
-      const blade = new THREE.Mesh(
-        new THREE.BoxGeometry(1.52, 0.018, 0.12),
-        new THREE.MeshStandardMaterial({ color: 0x0f131b, metalness: 0.7 })
-      );
-      const tipL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.022, 0.125), steelMat);
-      tipL.position.x = -0.72;
-      const tipR = tipL.clone();
-      tipR.position.x = 0.72;
-      rotor.add(blade, tipL, tipR);
-      armPivot.add(tube, motor, rotor);
-      rotors.push(rotor);
-      root.add(armPivot);
+    // Angled V-Tail Stabilizers
+    [-1, 1].forEach((side) => {
+      const vFin = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.92, 0.36), carbonMat);
+      vFin.position.set(side * 0.38, 0.34, -1.78);
+      vFin.rotation.z = -side * 0.66;
+      vFin.rotation.x = -0.32;
+      root.add(vFin);
     });
 
-    return { root, canopy, tank, rotors };
+    // Dual Rear Carbon Lift Booms + Twin 2-Blade VTOL Rotors
+    const rearRotors = [];
+    const tiltNacelles = [];
+    const frontRotors = [];
+
+    [-1, 1].forEach((side) => {
+      const boomX = side * 1.18;
+
+      // Boom tube running aft
+      const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.05, 1.85, 12), carbonMat);
+      boom.rotation.x = Math.PI / 2;
+      boom.position.set(boomX, 0.03, -0.58);
+      root.add(boom);
+
+      // Rear VTOL motor pod & 2-blade lift prop
+      const rearMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.125, 0.13, 16), metalMat);
+      rearMotor.position.set(boomX, 0.1, -1.48);
+      const rearProp = createPropeller(2, 0.72, 0.08, bladeMat, bladeTipMat, metalMat);
+      rearProp.position.set(boomX, 0.19, -1.48);
+      root.add(rearMotor, rearProp);
+      rearRotors.push(rearProp);
+
+      // Forward Wingtip-Mid Pivoting Tilt-Rotor Nacelle + 3-Blade Proprotor
+      const nacelle = new THREE.Group();
+      nacelle.position.set(boomX, 0.06, 0.48);
+      const podBody = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.56, 20), darkMetalMat);
+      const collarRing = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.08, 20), steelMat);
+      collarRing.position.y = 0.2;
+      const frontProp = createPropeller(3, 0.84, 0.1, bladeMat, bladeTipMat, metalMat);
+      frontProp.position.y = 0.3;
+
+      nacelle.add(podBody, collarRing, frontProp);
+      // Start tilted forward cleanly so cruise silhouette reads immediately, then dynamically pivots on scroll
+      nacelle.rotation.x = Math.PI * 0.42;
+      root.add(nacelle);
+      tiltNacelles.push(nacelle);
+      frontRotors.push(frontProp);
+    });
+
+    return { root, turret, tiltNacelles, frontRotors, rearRotors };
   }
 
   function initBackgroundDrone() {
@@ -284,22 +384,24 @@
     }
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x040507, 0.038);
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-    camera.position.set(4.2, 2.0, 6.4);
+    scene.fog = new THREE.FogExp2(0x040507, 0.036);
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    camera.position.set(4.8, 2.2, 6.2);
 
-    const amb = new THREE.AmbientLight(0x88a8dc, 0.8);
-    const key = new THREE.DirectionalLight(0xffffff, 1.45);
-    key.position.set(5, 8, 6);
-    const rim = new THREE.DirectionalLight(0x2f74ff, 1.75);
-    rim.position.set(-6, 3, -5);
-    scene.add(amb, key, rim);
+    const amb = new THREE.AmbientLight(0x9ab4dc, 0.9);
+    const key = new THREE.DirectionalLight(0xffffff, 1.75);
+    key.position.set(6, 9, 7);
+    const rim = new THREE.DirectionalLight(0x4e7ab8, 2.1);
+    rim.position.set(-7, 4, -6);
+    const fill = new THREE.PointLight(0x67c2ff, 1.1, 22);
+    fill.position.set(0, -3.5, 4);
+    scene.add(amb, key, rim, fill);
 
-    const drone = createDroneMeshGroup();
-    scene.add(drone.root);
+    const aircraft = createDroneMeshGroup();
+    scene.add(aircraft.root);
 
     // Subtle background particle field + blueprint grid
-    const grid = new THREE.GridHelper(24, 28, 0x2f74ff, 0x101c30);
+    const grid = new THREE.GridHelper(26, 30, 0x2f74ff, 0x101c30);
     grid.position.y = -2.35;
     grid.material.transparent = true;
     grid.material.opacity = 0.28;
@@ -359,26 +461,36 @@
       t += 0.016;
       smoothScroll += (scrollRatio - smoothScroll) * 0.08;
 
-      // Scroll-driven background drone flight choreography
-      const swayX = 1.65 - Math.sin(smoothScroll * Math.PI * 1.4) * 2.2;
-      const swayY = 0.25 + Math.sin(t * 2.0) * 0.1 + (0.5 - smoothScroll) * 0.6;
-      drone.root.position.set(swayX, swayY, 0);
-      drone.root.rotation.y = -0.65 + smoothScroll * Math.PI * 2.1 + t * 0.12;
-      drone.root.rotation.x = 0.14 * Math.cos(smoothScroll * Math.PI * 2);
-      drone.root.rotation.z = -0.12 * Math.sin(smoothScroll * Math.PI * 2);
+      // Scroll-driven Hybrid VTOL flight: sweeps across backdrop & banks cleanly into turns
+      const swayX = 1.4 - Math.sin(smoothScroll * Math.PI * 1.3) * 1.9;
+      const swayY = 0.28 + Math.sin(t * 1.8) * 0.09 + (0.5 - smoothScroll) * 0.55;
+      aircraft.root.position.set(swayX, swayY, 0);
+      aircraft.root.rotation.y = -0.68 + smoothScroll * Math.PI * 2.0 + t * 0.1;
+      aircraft.root.rotation.x = 0.12 * Math.cos(smoothScroll * Math.PI * 2);
+      aircraft.root.rotation.z = -0.18 * Math.sin(smoothScroll * Math.PI * 2);
 
-      // Gentle cutaway reveal around mid-page scroll (0.38 .. 0.68)
-      const splitBell = Math.max(0, Math.sin(Math.max(0, Math.min(1, (smoothScroll - 0.25) / 0.55)) * Math.PI));
-      drone.canopy.position.y = 0.28 + splitBell * 0.42;
-      drone.tank.position.y = -0.4 - splitBell * 0.35;
-
-      drone.rotors.forEach((r, idx) => {
-        r.rotation.y += (idx % 2 === 0 ? 1 : -1) * (0.22 + smoothScroll * 0.2);
+      // Smooth VTOL hover-to-cruise nacelle tilt transition as user scrolls
+      const cruiseBlend = Math.min(1, smoothScroll * 2.2);
+      const nacelleTilt = (1 - cruiseBlend) * 0.22 + cruiseBlend * (Math.PI * 0.5);
+      aircraft.tiltNacelles.forEach((n) => {
+        n.rotation.x += (nacelleTilt - n.rotation.x) * 0.08;
       });
 
-      grid.position.z = ((t * 0.8 + smoothScroll * 6) % 1) * 0.85;
-      camera.position.y = 2.0 + Math.sin(smoothScroll * Math.PI) * 1.4;
-      camera.lookAt(0.4, 0, 0);
+      // Gimbal nose turret subtle target scan
+      aircraft.turret.rotation.y = Math.sin(t * 0.9) * 0.25;
+
+      // Front 3-blade proprotors spin briskly; rear VTOL lift rotors spin fastest in hover
+      aircraft.frontRotors.forEach((r, idx) => {
+        r.rotation.y += (idx % 2 === 0 ? 1 : -1) * (0.28 + cruiseBlend * 0.18);
+      });
+      const rearSpin = 0.26 * (1 - cruiseBlend * 0.72);
+      aircraft.rearRotors.forEach((r, idx) => {
+        r.rotation.y += (idx % 2 === 0 ? -1 : 1) * rearSpin;
+      });
+
+      grid.position.z = ((t * 0.95 + smoothScroll * 6) % 1) * 0.85;
+      camera.position.y = 2.1 + Math.sin(smoothScroll * Math.PI) * 1.3;
+      camera.lookAt(0.25, 0, 0);
       renderer.render(scene, camera);
 
       if (!prefersReducedMotion) requestAnimationFrame(animate);
