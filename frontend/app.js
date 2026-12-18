@@ -449,79 +449,299 @@
     return grp;
   }
 
-  function createDroneMeshGroup(blurTex, carbonTex, titaniumTex) {
+  function createDroneMaterialKit(blurTex, carbonTex, titaniumTex) {
+    const THREE = window.THREE;
+    return {
+      titanium: new THREE.MeshStandardMaterial({
+        color: 0x7b8698,
+        map: titaniumTex,
+        bumpMap: titaniumTex,
+        bumpScale: 0.008,
+        roughness: 0.32,
+        metalness: 0.78
+      }),
+      carbon: new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: carbonTex,
+        bumpMap: carbonTex,
+        bumpScale: 0.015,
+        roughness: 0.38,
+        metalness: 0.45
+      }),
+      steel: new THREE.MeshStandardMaterial({
+        color: 0x4e7ab8,
+        emissive: 0x1b4ca3,
+        emissiveIntensity: 0.65,
+        roughness: 0.24,
+        metalness: 0.65
+      }),
+      voltGlow: new THREE.MeshStandardMaterial({
+        color: 0x67c2ff,
+        emissive: 0x2f74ff,
+        emissiveIntensity: 1.15,
+        roughness: 0.2
+      }),
+      crimson: new THREE.MeshStandardMaterial({
+        color: 0xd12c38,
+        roughness: 0.28,
+        metalness: 0.42
+      }),
+      copper: new THREE.MeshStandardMaterial({
+        color: 0xb87344,
+        roughness: 0.24,
+        metalness: 0.88
+      }),
+      cncMetal: new THREE.MeshStandardMaterial({
+        color: 0xcbd7e8,
+        roughness: 0.18,
+        metalness: 0.94
+      }),
+      darkAnodized: new THREE.MeshStandardMaterial({
+        color: 0x202733,
+        roughness: 0.28,
+        metalness: 0.85
+      }),
+      blueAnodized: new THREE.MeshStandardMaterial({
+        color: 0x2b62bd,
+        roughness: 0.22,
+        metalness: 0.86
+      }),
+      tankWhite: new THREE.MeshPhysicalMaterial({
+        color: 0xe2ecf8,
+        roughness: 0.28,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0.88
+      }),
+      glass: new THREE.MeshPhysicalMaterial({
+        color: 0x0a1628,
+        roughness: 0.06,
+        metalness: 0.1,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.05,
+        transparent: true,
+        opacity: 0.68
+      }),
+      lens: new THREE.MeshStandardMaterial({
+        color: 0x7cc4ff,
+        emissive: 0x2f74ff,
+        emissiveIntensity: 0.95,
+        roughness: 0.12,
+        metalness: 0.5
+      }),
+      blade: new THREE.MeshStandardMaterial({
+        color: 0x181d26,
+        map: carbonTex,
+        roughness: 0.3,
+        metalness: 0.55
+      }),
+      smokeBlade: new THREE.MeshPhysicalMaterial({
+        color: 0x24344d,
+        roughness: 0.2,
+        metalness: 0.25,
+        transparent: true,
+        opacity: 0.78
+      }),
+      bladeTip: new THREE.MeshStandardMaterial({
+        color: 0xdce8fa,
+        emissive: 0x2f74ff,
+        emissiveIntensity: 0.28,
+        roughness: 0.35
+      }),
+      blur: new THREE.MeshBasicMaterial({
+        map: blurTex,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      })
+    };
+  }
+
+  function createEoIrTurret(kit, scale = 1.0) {
+    const THREE = window.THREE;
+    const turret = new THREE.Group();
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.27 * scale, 26, 26), kit.glass);
+    const yoke = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * scale, 0.16 * scale, 0.24 * scale, 18), kit.darkAnodized);
+    const lensRing = new THREE.Mesh(new THREE.TorusGeometry(0.072 * scale, 0.012 * scale, 10, 20), kit.cncMetal);
+    lensRing.position.set(0, 0.05 * scale, 0.16 * scale);
+    const mainLens = new THREE.Mesh(new THREE.CylinderGeometry(0.068 * scale, 0.068 * scale, 0.08 * scale, 18), kit.lens);
+    mainLens.rotation.x = Math.PI / 2;
+    mainLens.position.set(0, 0.05 * scale, 0.12 * scale);
+    const subLens = new THREE.Mesh(new THREE.CylinderGeometry(0.044 * scale, 0.044 * scale, 0.08 * scale, 18), kit.lens);
+    subLens.rotation.x = Math.PI / 2;
+    subLens.position.set(0, -0.07 * scale, 0.11 * scale);
+    turret.add(dome, yoke, lensRing, mainLens, subLens);
+    return turret;
+  }
+
+  // MODEL 1: Hexa-Heavy Industrial & Agri UAV
+  function buildModel1HexaHeavy(kit) {
+    const THREE = window.THREE;
+    const root = new THREE.Group();
+    const rotors = [];
+
+    // Beveled octagonal carbon center bus + Steel Blue & Crimson upper shell
+    const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.96, 0.34, 6), kit.carbon);
+    const topCanopy = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.84, 0.24, 6), kit.steel);
+    topCanopy.position.y = 0.26;
+    const redSpine = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 1.48), kit.crimson);
+    redSpine.position.y = 0.39;
+    root.add(hull, topCanopy, redSpine);
+
+    // Underslung 10L spray tank + stainless twin nozzle bar + curved carbon landing skids
+    const tank = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.48, 1.18), kit.tankWhite);
+    tank.position.set(0, -0.44, -0.05);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 14), kit.darkAnodized);
+    cap.position.set(0.24, -0.2, 0.34);
+    const sprayBar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.9, 10), kit.cncMetal);
+    sprayBar.rotation.z = Math.PI / 2;
+    sprayBar.position.set(0, -0.82, -0.15);
+    root.add(tank, cap, sprayBar);
+
+    [-0.65, -0.22, 0.22, 0.65].forEach((nx) => {
+      const nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.09, 10), kit.cncMetal);
+      nozzle.rotation.x = Math.PI;
+      nozzle.position.set(nx, -0.88, -0.15);
+      root.add(nozzle);
+    });
+
+    [-0.68, 0.68].forEach((sx) => {
+      const runner = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.05, 10), kit.carbon);
+      runner.rotation.x = Math.PI / 2;
+      runner.position.set(sx, -0.96, 0);
+      root.add(runner);
+      [-0.54, 0.54].forEach((sz) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.88, 10), kit.carbon);
+        leg.position.set(sx * 0.88, -0.54, sz);
+        leg.rotation.z = sx > 0 ? -0.18 : 0.18;
+        root.add(leg);
+      });
+    });
+
+    const turret = createEoIrTurret(kit, 0.92);
+    turret.position.set(0, -0.28, 0.78);
+    root.add(turret);
+
+    // 6 Carbon Booms + Silver CNC Brushless Motors + Twin Scimitar Rotors
+    for (let i = 0; i < 6; i++) {
+      const ang = (i * Math.PI) / 3 + Math.PI / 6;
+      const dirX = Math.cos(ang);
+      const dirZ = Math.sin(ang);
+      const armLen = 1.92;
+
+      const clamp = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.18, 14), kit.cncMetal);
+      clamp.position.set(dirX * 0.86, 0.04, dirZ * 0.86);
+      clamp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dirX, 0, dirZ));
+
+      const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.056, armLen, 14), kit.carbon);
+      boom.position.set(dirX * (0.82 + armLen * 0.45), 0.04, dirZ * (0.82 + armLen * 0.45));
+      boom.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dirX, 0, dirZ));
+
+      const tipX = dirX * 2.58;
+      const tipZ = dirZ * 2.58;
+      const motorPod = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.17, 20), kit.cncMetal);
+      motorPod.position.set(tipX, 0.09, tipZ);
+      const statorRing = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.07, 18), kit.copper);
+      statorRing.position.set(tipX, 0.08, tipZ);
+      const prop = createPropeller(2, 0.94, kit.blade, kit.bladeTip, kit.cncMetal, kit.blur);
+      prop.position.set(tipX, 0.21, tipZ);
+
+      root.add(clamp, boom, motorPod, statorRing, prop);
+      rotors.push(prop);
+    }
+
+    return { root, turret, frontRotors: rotors, rearRotors: [], tiltNacelles: [] };
+  }
+
+  // MODEL 2: Autonomous Tactical Recon Quad UAV
+  function buildModel2TacticalQuad(kit) {
+    const THREE = window.THREE;
+    const root = new THREE.Group();
+    const rotors = [];
+
+    // Sculpted stealth composite hull with glowing volt-blue seam strips
+    const hullProfile = [
+      new THREE.Vector2(0.03, -1.35),
+      new THREE.Vector2(0.42, -1.05),
+      new THREE.Vector2(0.56, -0.2),
+      new THREE.Vector2(0.54, 0.72),
+      new THREE.Vector2(0.32, 1.18),
+      new THREE.Vector2(0.04, 1.28)
+    ];
+    const hullGeo = new THREE.LatheGeometry(hullProfile, 24);
+    hullGeo.rotateX(Math.PI / 2);
+    hullGeo.scale(1.15, 0.52, 1.0);
+    const hull = new THREE.Mesh(hullGeo, kit.darkAnodized);
+
+    [-0.36, 0.36].forEach((sx) => {
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 1.45), kit.voltGlow);
+      seam.position.set(sx, 0.2, 0.05);
+      root.add(seam);
+    });
+
+    // Top GNSS/Telemetry Dome Puck
+    const gnssBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.14, 24), kit.carbon);
+    gnssBase.position.set(0, 0.31, -0.15);
+    const gnssRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.015, 10, 28), kit.voltGlow);
+    gnssRing.rotation.x = Math.PI / 2;
+    gnssRing.position.set(0, 0.38, -0.15);
+    root.add(hull, gnssBase, gnssRing);
+
+    // Armored Front Dual-Lens EO/IR Turret
+    const turret = createEoIrTurret(kit, 1.25);
+    turret.position.set(0, -0.05, 1.32);
+    root.add(turret);
+
+    // Arched carbon skids
+    [-0.64, 0.64].forEach((sx) => {
+      const runner = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.9, 10), kit.carbon);
+      runner.rotation.x = Math.PI / 2;
+      runner.position.set(sx, -0.74, 0);
+      root.add(runner);
+      [-0.45, 0.45].forEach((sz) => {
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.028, 0.66, 10), kit.carbon);
+        strut.position.set(sx * 0.85, -0.42, sz);
+        strut.rotation.z = sx > 0 ? -0.24 : 0.24;
+        root.add(strut);
+      });
+    });
+
+    // 4 Sculpted Carbon Arms + Copper-Titanium CNC Motors + 3-Blade Propellers
+    [
+      { x: -1, z: 1 },
+      { x: 1, z: 1 },
+      { x: -1, z: -1 },
+      { x: 1, z: -1 }
+    ].forEach((cfg) => {
+      const rootX = cfg.x * 0.48;
+      const rootZ = cfg.z * 0.65;
+      const tipX = cfg.x * 1.95;
+      const tipZ = cfg.z * 1.85;
+      const vec = new THREE.Vector3(tipX - rootX, 0.08, tipZ - rootZ);
+
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.072, vec.length(), 14), kit.carbon);
+      arm.position.set((rootX + tipX) * 0.5, 0.08, (rootZ + tipZ) * 0.5);
+      arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vec.clone().normalize());
+
+      const copperCoil = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.1, 18), kit.copper);
+      copperCoil.position.set(tipX, 0.14, tipZ);
+      const bellCap = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 0.08, 18), kit.titanium);
+      bellCap.position.set(tipX, 0.21, tipZ);
+      const prop = createPropeller(3, 0.96, kit.blade, kit.bladeTip, kit.cncMetal, kit.blur);
+      prop.position.set(tipX, 0.27, tipZ);
+
+      root.add(arm, copperCoil, bellCap, prop);
+      rotors.push(prop);
+    });
+
+    return { root, turret, frontRotors: rotors, rearRotors: [], tiltNacelles: [] };
+  }
+
+  // MODEL 3: Autonomous Tilt-Rotor Hybrid VTOL Wing
+  function buildModel3HybridVTOL(kit) {
     const THREE = window.THREE;
     const root = new THREE.Group();
 
-    const titaniumMat = new THREE.MeshStandardMaterial({
-      color: 0x7b8698,
-      map: titaniumTex,
-      bumpMap: titaniumTex,
-      bumpScale: 0.008,
-      roughness: 0.32,
-      metalness: 0.78
-    });
-    const carbonMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      map: carbonTex,
-      bumpMap: carbonTex,
-      bumpScale: 0.014,
-      roughness: 0.38,
-      metalness: 0.45
-    });
-    const steelMat = new THREE.MeshStandardMaterial({
-      color: 0x4e7ab8,
-      emissive: 0x1b4ca3,
-      emissiveIntensity: 0.65,
-      roughness: 0.24,
-      metalness: 0.65
-    });
-    const cncMetalMat = new THREE.MeshStandardMaterial({
-      color: 0xcbd7e8,
-      roughness: 0.18,
-      metalness: 0.94
-    });
-    const darkAnodizedMat = new THREE.MeshStandardMaterial({
-      color: 0x202733,
-      roughness: 0.28,
-      metalness: 0.85
-    });
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0x0a1628,
-      roughness: 0.06,
-      metalness: 0.1,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-      transparent: true,
-      opacity: 0.68
-    });
-    const lensMat = new THREE.MeshStandardMaterial({
-      color: 0x7cc4ff,
-      emissive: 0x2f74ff,
-      emissiveIntensity: 0.9,
-      roughness: 0.12,
-      metalness: 0.5
-    });
-    const bladeMat = new THREE.MeshStandardMaterial({
-      color: 0x181d26,
-      map: carbonTex,
-      roughness: 0.3,
-      metalness: 0.55
-    });
-    const bladeTipMat = new THREE.MeshStandardMaterial({
-      color: 0xdce8fa,
-      emissive: 0x2f74ff,
-      emissiveIntensity: 0.28,
-      roughness: 0.35
-    });
-    const blurMat = new THREE.MeshBasicMaterial({
-      map: blurTex,
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide
-    });
-
-    // Multi-point sculpted aerodynamic fuselage
     const profile = [
       new THREE.Vector2(0.015, -2.18),
       new THREE.Vector2(0.11, -1.9),
@@ -536,10 +756,9 @@
     const hullGeo = new THREE.LatheGeometry(profile, 36);
     hullGeo.rotateX(Math.PI / 2);
     hullGeo.scale(1.1, 0.72, 1.0);
-    const fuselage = new THREE.Mesh(hullGeo, titaniumMat);
+    const fuselage = new THREE.Mesh(hullGeo, kit.titanium);
     root.add(fuselage);
 
-    // Sculpted upper carbon avionics cowling + recessed steel-blue hatch seams
     const cowlingGeo = new THREE.LatheGeometry(
       [
         new THREE.Vector2(0.02, -0.95),
@@ -552,21 +771,19 @@
     );
     cowlingGeo.rotateX(Math.PI / 2);
     cowlingGeo.scale(1.02, 0.42, 1.0);
-    const cowling = new THREE.Mesh(cowlingGeo, carbonMat);
+    const cowling = new THREE.Mesh(cowlingGeo, kit.carbon);
     cowling.position.set(0, 0.18, 0.38);
     root.add(cowling);
 
-    // Nose pitot airspeed probe + dorsal GNSS blade antenna
-    const pitot = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.013, 0.36, 8), cncMetalMat);
+    const pitot = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.013, 0.36, 8), kit.cncMetal);
     pitot.rotation.x = Math.PI / 2;
     pitot.position.set(0.21, -0.02, 1.95);
-    const bladeAnt = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.18, 0.12), carbonMat);
+    const bladeAnt = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.18, 0.12), kit.carbon);
     bladeAnt.position.set(0, 0.37, -0.35);
     bladeAnt.rotation.x = -0.35;
     root.add(pitot, bladeAnt);
 
-    // Aft telemetry collar ring + belly strobe
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.265, 0.02, 12, 32), steelMat);
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.265, 0.02, 12, 32), kit.steel);
     collar.scale.set(1.08, 0.72, 1);
     collar.position.set(0, 0, -1.08);
     const strobeLed = new THREE.Mesh(
@@ -576,30 +793,16 @@
     strobeLed.position.set(0, -0.25, -0.95);
     root.add(collar, strobeLed);
 
-    // Clear Glass Nose EO/IR Gimbal Dome with dual sapphire optics & CNC yoke
-    const turret = new THREE.Group();
+    const turret = createEoIrTurret(kit, 1.0);
     turret.position.set(0, -0.06, 1.94);
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.27, 28, 28), glassMat);
-    const yoke = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.24, 18), darkAnodizedMat);
-    const lensRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.012, 10, 20), cncMetalMat);
-    lensRing1.position.set(0, 0.05, 0.16);
-    const mainLens = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.08, 18), lensMat);
-    mainLens.rotation.x = Math.PI / 2;
-    mainLens.position.set(0, 0.05, 0.12);
-    const subLens = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.08, 18), lensMat);
-    subLens.rotation.x = Math.PI / 2;
-    subLens.position.set(0, -0.07, 0.11);
-    turret.add(dome, yoke, lensRing1, mainLens, subLens);
     root.add(turret);
 
-    // Real cambered NACA Lofted Airfoil Wings + wingtip LED nav strobes
-    const rWing = new THREE.Mesh(createLoftedWingGeometry(1, 2.68, 1.15, 0.48, 0.78, 0.2, 0.13), titaniumMat);
-    const lWing = new THREE.Mesh(createLoftedWingGeometry(-1, 2.68, 1.15, 0.48, 0.78, 0.2, 0.13), titaniumMat);
+    const rWing = new THREE.Mesh(createLoftedWingGeometry(1, 2.68, 1.15, 0.48, 0.78, 0.2, 0.13), kit.titanium);
+    const lWing = new THREE.Mesh(createLoftedWingGeometry(-1, 2.68, 1.15, 0.48, 0.78, 0.2, 0.13), kit.titanium);
     root.add(rWing, lWing);
 
     [-1, 1].forEach((side) => {
-      // Steel-blue wing stripe inlay & wingtip navigation light
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 0.38), steelMat);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 0.38), kit.steel);
       stripe.position.set(side * 2.48, 0.1, -0.45);
       stripe.rotation.y = side * -0.26;
       const navLight = new THREE.Mesh(
@@ -608,47 +811,38 @@
       );
       navLight.position.set(side * 2.92, 0.24, -0.52);
       root.add(stripe, navLight);
-    });
 
-    // Aerodynamic Tapered V-Tail Stabilizers
-    [-1, 1].forEach((side) => {
-      const vWing = new THREE.Mesh(createLoftedWingGeometry(side, 0.85, 0.44, 0.22, 0.26, 0.02, 0.1), carbonMat);
+      const vWing = new THREE.Mesh(createLoftedWingGeometry(side, 0.85, 0.44, 0.22, 0.26, 0.02, 0.1), kit.carbon);
       vWing.position.set(side * 0.06, 0.08, -1.78);
       vWing.rotation.z = side * 0.68;
       root.add(vWing);
     });
 
-    // Dual Rear Carbon Lift Booms, Wing-Root Mount Collars & Nacelles
     const rearRotors = [];
     const tiltNacelles = [];
     const frontRotors = [];
 
     [-1, 1].forEach((side) => {
       const boomX = side * 1.18;
-
-      // Tapered carbon-fiber boom + CNC wing clamp collar
-      const clamp = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.22, 16), cncMetalMat);
+      const clamp = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.22, 16), kit.cncMetal);
       clamp.rotation.x = Math.PI / 2;
       clamp.position.set(boomX, 0.03, 0.05);
-      const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 2.02, 16), carbonMat);
+      const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 2.02, 16), kit.carbon);
       boom.rotation.x = Math.PI / 2;
       boom.position.set(boomX, 0.03, -0.62);
       root.add(clamp, boom);
 
-      // Stepped CNC Rear VTOL Motor Bell + 2-Blade Lift Prop
-      const rearHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 0.12, 20), darkAnodizedMat);
+      const rearHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 0.12, 20), kit.darkAnodized);
       rearHousing.position.set(boomX, 0.09, -1.58);
-      const rearBell = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 20), cncMetalMat);
+      const rearBell = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 20), kit.cncMetal);
       rearBell.position.set(boomX, 0.16, -1.58);
-      const rearProp = createPropeller(2, 0.76, bladeMat, bladeTipMat, cncMetalMat, blurMat);
+      const rearProp = createPropeller(2, 0.76, kit.blade, kit.bladeTip, kit.cncMetal, kit.blur);
       rearProp.position.set(boomX, 0.2, -1.58);
       root.add(rearHousing, rearBell, rearProp);
       rearRotors.push(rearProp);
 
-      // Sculpted Forward Tilt-Rotor Nacelle Pod + Intake Collar + 3-Blade Proprotor
       const nacelle = new THREE.Group();
       nacelle.position.set(boomX, 0.06, 0.52);
-
       const podGeo = new THREE.LatheGeometry(
         [
           new THREE.Vector2(0.03, -0.34),
@@ -659,13 +853,13 @@
         ],
         24
       );
-      const podMesh = new THREE.Mesh(podGeo, darkAnodizedMat);
-      const intakeRing = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.018, 12, 24), steelMat);
+      const podMesh = new THREE.Mesh(podGeo, kit.darkAnodized);
+      const intakeRing = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.018, 12, 24), kit.steel);
       intakeRing.rotation.x = Math.PI / 2;
       intakeRing.position.y = 0.24;
-      const motorCnc = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 0.09, 20), cncMetalMat);
+      const motorCnc = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 0.09, 20), kit.cncMetal);
       motorCnc.position.y = 0.34;
-      const frontProp = createPropeller(3, 0.88, bladeMat, bladeTipMat, cncMetalMat, blurMat);
+      const frontProp = createPropeller(3, 0.88, kit.blade, kit.bladeTip, kit.cncMetal, kit.blur);
       frontProp.position.y = 0.39;
 
       nacelle.add(podMesh, intakeRing, motorCnc, frontProp);
@@ -677,6 +871,115 @@
 
     return { root, turret, tiltNacelles, frontRotors, rearRotors };
   }
+
+  // MODEL 4: 5-Inch T700 Carbon Freestyle & Digital HD FPV Quadcopter
+  function buildModel4CarbonFPV(kit) {
+    const THREE = window.THREE;
+    const root = new THREE.Group();
+    const rotors = [];
+
+    // Open True-X Bottom Plate, Top Deck & CNC Standoffs
+    const bottomPlate = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.045, 2.08), kit.carbon);
+    bottomPlate.position.y = -0.18;
+    const topPlate = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.04, 1.84), kit.carbon);
+    topPlate.position.set(0, 0.16, -0.04);
+    root.add(bottomPlate, topPlate);
+
+    [
+      [-0.3, 0.72], [0.3, 0.72],
+      [-0.3, -0.78], [0.3, -0.78],
+      [-0.3, 0.0], [0.3, 0.0]
+    ].forEach(([sx, sz]) => {
+      const standoff = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.34, 10), kit.cncMetal);
+      standoff.position.set(sx, -0.01, sz);
+      root.add(standoff);
+    });
+
+    // Exposed Internal F7 Flight Controller + 55A ESC Stack + Gold Chips + Rear Capacitor
+    const escBoard = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.045, 0.54), kit.darkAnodized);
+    escBoard.position.set(0, -0.09, 0.05);
+    const fcBoard = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.5), kit.blueAnodized);
+    fcBoard.position.set(0, 0.02, 0.05);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.22, 12), kit.darkAnodized);
+    cap.rotation.x = Math.PI / 2;
+    cap.position.set(0, -0.05, -0.58);
+    root.add(escBoard, fcBoard, cap);
+
+    // Top-Mounted 6S LiPo Battery Pack + Dual Straps
+    const lipo = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.36, 1.04), kit.darkAnodized);
+    lipo.position.set(0, 0.37, 0.02);
+    [-0.24, 0.24].forEach((sz) => {
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.39, 0.1), kit.titanium);
+      strap.position.set(0, 0.36, sz);
+      root.add(strap);
+    });
+    root.add(lipo);
+
+    // Crimson & Steel-Blue CNC Aluminum Front FPV Camera Cage + Digital HD Optic
+    const turret = new THREE.Group();
+    turret.position.set(0, -0.01, 0.96);
+    [-0.24, 0.24].forEach((cx) => {
+      const sidePlate = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.36, 0.3), kit.crimson);
+      sidePlate.position.x = cx;
+      turret.add(sidePlate);
+    });
+    const crossBar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.52, 10), kit.blueAnodized);
+    crossBar.rotation.z = Math.PI / 2;
+    crossBar.position.set(0, -0.15, 0.1);
+    const camCube = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.3, 0.28), kit.darkAnodized);
+    const lensBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.125, 0.16, 20), kit.darkAnodized);
+    lensBarrel.rotation.x = Math.PI / 2;
+    lensBarrel.position.z = 0.16;
+    const camGlass = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 20), kit.lens);
+    camGlass.position.z = 0.21;
+    turret.add(crossBar, camCube, lensBarrel, camGlass);
+    root.add(turret);
+
+    // Rear Lollipop VTX Antenna + Dual ELRS Receiver Stubs
+    const vtxStem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.024, 0.58, 10), kit.darkAnodized);
+    vtxStem.position.set(0.14, 0.36, -0.92);
+    vtxStem.rotation.x = -0.52;
+    const vtxBulb = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.14, 16), kit.carbon);
+    vtxBulb.position.set(0.14, 0.62, -1.08);
+    vtxBulb.rotation.x = -0.52;
+    root.add(vtxStem, vtxBulb);
+
+    // 4 True-X T700 Carbon Arms + Blue Anodized Motors with Copper Stators + Smoke Tri-Blades
+    [
+      { x: -1, z: 1 },
+      { x: 1, z: 1 },
+      { x: -1, z: -1 },
+      { x: 1, z: -1 }
+    ].forEach((cfg) => {
+      const tipX = cfg.x * 1.48;
+      const tipZ = cfg.z * 1.42;
+      const len = Math.hypot(tipX, tipZ);
+
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.052, len), kit.carbon);
+      arm.position.set(tipX * 0.5, -0.15, tipZ * 0.5);
+      arm.rotation.y = Math.atan2(tipX, tipZ);
+
+      const motorStator = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.09, 18), kit.copper);
+      motorStator.position.set(tipX, -0.05, tipZ);
+      const motorBell = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.165, 0.08, 18), kit.blueAnodized);
+      motorBell.position.set(tipX, 0.01, tipZ);
+      const prop = createPropeller(3, 0.88, kit.smokeBlade, kit.bladeTip, kit.blueAnodized, kit.blur);
+      prop.position.set(tipX, 0.07, tipZ);
+
+      root.add(arm, motorStator, motorBell, prop);
+      rotors.push(prop);
+    });
+
+    root.scale.setScalar(1.18);
+    return { root, turret, frontRotors: rotors, rearRotors: [], tiltNacelles: [] };
+  }
+
+  const BG_MODEL_CATALOG = [
+    { key: "hexa", label: "MODEL 01 // HEXA-HEAVY UAV", build: buildModel1HexaHeavy },
+    { key: "quad", label: "MODEL 02 // TACTICAL QUAD UAV", build: buildModel2TacticalQuad },
+    { key: "vtol", label: "MODEL 03 // HYBRID VTOL WING", build: buildModel3HybridVTOL },
+    { key: "fpv", label: "MODEL 04 // CARBON HD FPV", build: buildModel4CarbonFPV }
+  ];
 
   function initBackgroundDrone() {
     if (state.bgStarted) return;
@@ -719,8 +1022,41 @@
     const blurTex = createPropBlurTexture();
     const carbonTex = createCarbonTextureSet();
     const titaniumTex = createTitaniumPanelTexture();
-    const aircraft = createDroneMeshGroup(blurTex, carbonTex, titaniumTex);
-    scene.add(aircraft.root);
+    const kit = createDroneMaterialKit(blurTex, carbonTex, titaniumTex);
+
+    // Cycle sequentially through all 4 models on every page refresh
+    let activeIdx = 0;
+    try {
+      const saved = localStorage.getItem("ultinox_bg_model_idx");
+      activeIdx = saved === null ? 0 : (Number(saved) + 1) % BG_MODEL_CATALOG.length;
+      if (!Number.isInteger(activeIdx) || activeIdx < 0 || activeIdx >= BG_MODEL_CATALOG.length) activeIdx = 0;
+      localStorage.setItem("ultinox_bg_model_idx", String(activeIdx));
+    } catch {
+      activeIdx = 0;
+    }
+
+    let aircraft = null;
+    const chip = $("bgModelChip");
+
+    function mountBgModel(idx) {
+      if (aircraft && aircraft.root) scene.remove(aircraft.root);
+      const spec = BG_MODEL_CATALOG[idx];
+      aircraft = spec.build(kit);
+      scene.add(aircraft.root);
+      if (chip) chip.textContent = spec.label + " ↻";
+    }
+
+    mountBgModel(activeIdx);
+
+    if (chip) {
+      chip.addEventListener("click", () => {
+        activeIdx = (activeIdx + 1) % BG_MODEL_CATALOG.length;
+        try {
+          localStorage.setItem("ultinox_bg_model_idx", String(activeIdx));
+        } catch {}
+        mountBgModel(activeIdx);
+      });
+    }
 
     // Subtle background particle field + horizon grid
     const grid = new THREE.GridHelper(28, 32, 0x2f74ff, 0x0f1a2d);
@@ -783,28 +1119,32 @@
       t += 0.016;
       smoothScroll += (scrollRatio - smoothScroll) * 0.08;
 
-      const swayX = 1.35 - Math.sin(smoothScroll * Math.PI * 1.3) * 1.85;
-      const swayY = 0.25 + Math.sin(t * 1.8) * 0.08 + (0.5 - smoothScroll) * 0.5;
-      aircraft.root.position.set(swayX, swayY, 0);
-      aircraft.root.rotation.y = -0.68 + smoothScroll * Math.PI * 2.0 + t * 0.09;
-      aircraft.root.rotation.x = 0.11 * Math.cos(smoothScroll * Math.PI * 2);
-      aircraft.root.rotation.z = -0.18 * Math.sin(smoothScroll * Math.PI * 2);
+      if (aircraft) {
+        const swayX = 1.35 - Math.sin(smoothScroll * Math.PI * 1.3) * 1.85;
+        const swayY = 0.25 + Math.sin(t * 1.8) * 0.08 + (0.5 - smoothScroll) * 0.5;
+        aircraft.root.position.set(swayX, swayY, 0);
+        aircraft.root.rotation.y = -0.68 + smoothScroll * Math.PI * 2.0 + t * 0.09;
+        aircraft.root.rotation.x = 0.11 * Math.cos(smoothScroll * Math.PI * 2);
+        aircraft.root.rotation.z = -0.18 * Math.sin(smoothScroll * Math.PI * 2);
 
-      const cruiseBlend = Math.min(1, smoothScroll * 2.2);
-      const nacelleTilt = (1 - cruiseBlend) * 0.18 + cruiseBlend * (Math.PI * 0.5);
-      aircraft.tiltNacelles.forEach((n) => {
-        n.rotation.x += (nacelleTilt - n.rotation.x) * 0.08;
-      });
+        const cruiseBlend = Math.min(1, smoothScroll * 2.2);
+        if (aircraft.tiltNacelles && aircraft.tiltNacelles.length) {
+          const nacelleTilt = (1 - cruiseBlend) * 0.18 + cruiseBlend * (Math.PI * 0.5);
+          aircraft.tiltNacelles.forEach((n) => {
+            n.rotation.x += (nacelleTilt - n.rotation.x) * 0.08;
+          });
+        }
 
-      aircraft.turret.rotation.y = Math.sin(t * 0.85) * 0.28;
+        if (aircraft.turret) aircraft.turret.rotation.y = Math.sin(t * 0.85) * 0.28;
 
-      aircraft.frontRotors.forEach((r, idx) => {
-        r.rotation.y += (idx % 2 === 0 ? 1 : -1) * (0.34 + cruiseBlend * 0.22);
-      });
-      const rearSpin = 0.3 * (1 - cruiseBlend * 0.72);
-      aircraft.rearRotors.forEach((r, idx) => {
-        r.rotation.y += (idx % 2 === 0 ? -1 : 1) * rearSpin;
-      });
+        aircraft.frontRotors.forEach((r, idx) => {
+          r.rotation.y += (idx % 2 === 0 ? 1 : -1) * (0.34 + cruiseBlend * 0.22);
+        });
+        const rearSpin = 0.3 * (1 - cruiseBlend * 0.72);
+        aircraft.rearRotors.forEach((r, idx) => {
+          r.rotation.y += (idx % 2 === 0 ? -1 : 1) * rearSpin;
+        });
+      }
 
       grid.position.z = ((t * 0.95 + smoothScroll * 6) % 1) * 0.85;
       camera.position.y = 2.15 + Math.sin(smoothScroll * Math.PI) * 1.25;
