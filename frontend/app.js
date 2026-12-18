@@ -288,23 +288,23 @@
     {
       key: "quad",
       label: "MODEL 01 // TACTICAL QUAD UAV",
-      image: "assets/model-tactical-quad.png",
+      image: "assets/drone-tactical-quad.png",
       rotors: [
-        { u: 0.165, v: 0.415, r: 0.148, rx: 1.18, ry: 0.0, blades: 3, dir: 1 },
-        { u: 0.427, v: 0.200, r: 0.132, rx: 1.18, ry: 0.0, blades: 3, dir: -1 },
-        { u: 0.832, v: 0.312, r: 0.142, rx: 1.18, ry: 0.0, blades: 3, dir: 1 },
-        { u: 0.654, v: 0.608, r: 0.165, rx: 1.18, ry: 0.0, blades: 3, dir: -1 }
+        { u: 0.165, v: 0.415, r: 0.148, rx: 1.18, ry: 0.0, blades: 3, dir: 1, speed: 0.27 },
+        { u: 0.427, v: 0.200, r: 0.132, rx: 1.18, ry: 0.0, blades: 3, dir: -1, speed: 0.31 },
+        { u: 0.832, v: 0.312, r: 0.142, rx: 1.18, ry: 0.0, blades: 3, dir: 1, speed: 0.29 },
+        { u: 0.654, v: 0.608, r: 0.165, rx: 1.18, ry: 0.0, blades: 3, dir: -1, speed: 0.25 }
       ]
     },
     {
       key: "vtol",
       label: "MODEL 02 // HYBRID VTOL WING",
-      image: "assets/model-hybrid-vtol.png",
+      image: "assets/drone-hybrid-vtol.png",
       rotors: [
-        { u: 0.238, v: 0.466, r: 0.128, rx: 0.48, ry: -0.68, blades: 3, dir: 1 },
-        { u: 0.550, v: 0.616, r: 0.138, rx: 0.48, ry: -0.68, blades: 3, dir: -1 },
-        { u: 0.468, v: 0.295, r: 0.088, rx: 1.20, ry: 0.0, blades: 2, dir: -1 },
-        { u: 0.754, v: 0.402, r: 0.088, rx: 1.20, ry: 0.0, blades: 2, dir: 1 }
+        { u: 0.238, v: 0.466, r: 0.128, rx: 0.48, ry: -0.68, blades: 3, dir: 1, speed: 0.29 },
+        { u: 0.550, v: 0.616, r: 0.138, rx: 0.48, ry: -0.68, blades: 3, dir: -1, speed: 0.27 },
+        { u: 0.468, v: 0.295, r: 0.088, rx: 1.20, ry: 0.0, blades: 2, dir: -1, speed: 0.33 },
+        { u: 0.754, v: 0.402, r: 0.088, rx: 1.20, ry: 0.0, blades: 2, dir: 1, speed: 0.31 }
       ]
     }
   ];
@@ -406,9 +406,10 @@
           side: THREE.DoubleSide
         });
         const disc = new THREE.Mesh(new THREE.PlaneGeometry(dia, dia), discMat);
+        disc.rotation.z = Math.random() * Math.PI;
         holder.add(disc);
         root.add(holder);
-        return { mesh: disc, dir: rCfg.dir };
+        return { mesh: disc, dir: rCfg.dir, speed: rCfg.speed || 0.29 };
       });
 
       scene.add(root);
@@ -477,9 +478,8 @@
         aircraft.root.rotation.x = 0.08 * Math.sin(t * 1.4 + smoothScroll * Math.PI) - smoothScroll * 0.08;
         aircraft.root.rotation.z = -0.1 * Math.cos(smoothScroll * Math.PI * 1.5 + t * 0.5);
 
-        const spinRate = 0.42 + smoothScroll * 0.22;
         aircraft.rotors.forEach((r) => {
-          r.mesh.rotation.z += spinRate * r.dir;
+          r.mesh.rotation.z += (r.speed + smoothScroll * 0.14) * r.dir;
         });
       }
 

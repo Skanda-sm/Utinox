@@ -269,7 +269,7 @@ function serveStatic(req, res, urlPath) {
   applySecurityHeaders(res);
   res.writeHead(200, {
     "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
-    "Cache-Control": [".html", ".css", ".js"].includes(ext) ? "no-store" : "public, max-age=3600"
+    "Cache-Control": "no-store"
   });
   fs.createReadStream(fullPath).pipe(res);
 }
