@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "ULTINOX Drones, Flying Courses, Garage R&D Storefront & Flipkart-style Admin Hub",
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "scripts": {
     "start": "node backend/server.js"
   }

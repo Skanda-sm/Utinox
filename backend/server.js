@@ -24,6 +24,7 @@ const { db, hashPassword, verifyPassword } = require("./db");
 })();
 
 const PORT = Number(process.env.PORT || 8787);
+const HOST = process.env.HOST || "0.0.0.0";
 const NODE_ENV = process.env.NODE_ENV || "development";
 const SELLER_STATE = (process.env.SELLER_STATE || "Karnataka").toLowerCase();
 const RZP_KEY_ID = process.env.RAZORPAY_KEY_ID || "";
@@ -286,9 +287,17 @@ const server = http.createServer(async (req, res) => {
     // Reject cross-origin writes on API routes except Razorpay webhooks
     if (pathname.startsWith("/api/") && pathname !== "/api/webhooks/razorpay" && ["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
       const origin = req.headers.origin;
-      const host = req.headers.host;
-      if (origin && host && !origin.includes(host.split(":")[0])) {
-        return sendJson(res, 403, { error: "Origin mismatch rejected" });
+      const hostHdr = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+      if (origin && hostHdr) {
+        try {
+          const originHost = new URL(origin).hostname;
+          const expectedHost = hostHdr.split(":")[0];
+          if (originHost !== expectedHost) {
+            return sendJson(res, 403, { error: "Origin mismatch rejected" });
+          }
+        } catch {
+          return sendJson(res, 403, { error: "Invalid origin header" });
+        }
       }
     }
 
@@ -896,8 +905,8 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, "127.0.0.1", () => {
-  console.log(`ULTINOX full-stack server running at http://127.0.0.1:${PORT}/`);
+server.listen(PORT, HOST, () => {
+  console.log(`ULTINOX full-stack server running at http://${HOST}:${PORT}/`);
   console.log(`Admin portal: http://127.0.0.1:${PORT}/admin.html`);
   console.log(`Payment mode: ${HAS_LIVE_RZP ? "RAZORPAY LIVE/TEST KEYS" : "SANDBOX SIMULATOR (set RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET in .env)"}`);
 });
