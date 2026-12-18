@@ -198,103 +198,113 @@
   // =========================================================================
   // 2. PERSISTENT 3D THREE.JS SCROLL BACKGROUND (4 REALISTIC ROTATING MODELS)
   // =========================================================================
-  function createSpinningRotorTexture(bladeCount, accentRgba) {
+  function createSpinningRotorTexture(bladeCount) {
     const THREE = window.THREE;
-    const size = 256;
+    const size = 512;
     const c = document.createElement("canvas");
     c.width = c.height = size;
     const ctx = c.getContext("2d");
     const cx = size / 2;
 
-    // Soft aerodynamic vortex wash
-    const rad = ctx.createRadialGradient(cx, cx, 8, cx, cx, cx - 4);
-    rad.addColorStop(0.0, "rgba(180, 215, 255, 0.24)");
-    rad.addColorStop(0.35, "rgba(80, 120, 180, 0.08)");
-    rad.addColorStop(0.86, accentRgba);
-    rad.addColorStop(0.95, "rgba(124, 196, 255, 0.55)");
-    rad.addColorStop(1.0, "rgba(124, 196, 255, 0.0)");
-    ctx.fillStyle = rad;
+    // Very faint natural aerodynamic prop-wash ring (no artificial neon glow)
+    const wash = ctx.createRadialGradient(cx, cx, 20, cx, cx, cx - 10);
+    wash.addColorStop(0.0, "rgba(0, 0, 0, 0)");
+    wash.addColorStop(0.55, "rgba(180, 198, 224, 0.04)");
+    wash.addColorStop(0.92, "rgba(210, 224, 245, 0.11)");
+    wash.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = wash;
     ctx.beginPath();
-    ctx.arc(cx, cx, cx - 4, 0, Math.PI * 2);
+    ctx.arc(cx, cx, cx - 8, 0, Math.PI * 2);
     ctx.fill();
 
-    // Curved high-RPM motion-blur blade streaks
+    // Realistic physical dark carbon-fiber scimitar blades + subtle motion blur trail
     for (let i = 0; i < bladeCount; i++) {
       const baseAngle = (i * Math.PI * 2) / bladeCount;
       ctx.save();
       ctx.translate(cx, cx);
       ctx.rotate(baseAngle);
 
-      const trail = ctx.createLinearGradient(0, -14, cx - 10, 14);
-      trail.addColorStop(0, "rgba(210, 226, 250, 0.58)");
-      trail.addColorStop(0.55, "rgba(24, 34, 48, 0.42)");
-      trail.addColorStop(1, "rgba(103, 194, 255, 0.65)");
-      ctx.fillStyle = trail;
-
+      // Soft trailing shutter-motion blur wedge behind the spinning carbon blade
       ctx.beginPath();
-      ctx.moveTo(10, -5);
-      ctx.quadraticCurveTo(cx * 0.55, -24, cx - 8, -4);
-      ctx.lineTo(cx - 8, 8);
-      ctx.quadraticCurveTo(cx * 0.48, 12, 10, 5);
+      ctx.moveTo(20, 0);
+      ctx.arc(0, 0, cx - 14, -0.42, 0.02, false);
+      ctx.closePath();
+      const blurGrad = ctx.createLinearGradient(0, -cx * 0.4, cx - 16, 0);
+      blurGrad.addColorStop(0, "rgba(24, 30, 42, 0.02)");
+      blurGrad.addColorStop(1, "rgba(35, 45, 62, 0.28)");
+      ctx.fillStyle = blurGrad;
+      ctx.fill();
+
+      // Main dark satin carbon-fiber blade
+      const bladeGrad = ctx.createLinearGradient(16, -18, cx - 12, 18);
+      bladeGrad.addColorStop(0.0, "#1c222d");
+      bladeGrad.addColorStop(0.5, "#12161e");
+      bladeGrad.addColorStop(1.0, "#242c3a");
+      ctx.fillStyle = bladeGrad;
+      ctx.beginPath();
+      ctx.moveTo(16, -8);
+      ctx.quadraticCurveTo(cx * 0.48, -32, cx - 16, -8);
+      ctx.quadraticCurveTo(cx - 10, 2, cx - 16, 12);
+      ctx.quadraticCurveTo(cx * 0.44, 18, 16, 9);
       ctx.closePath();
       ctx.fill();
+
+      // Subtle leading-edge specular highlight & crisp pale-silver safety tip
+      ctx.strokeStyle = "rgba(205, 220, 240, 0.48)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(22, -7);
+      ctx.quadraticCurveTo(cx * 0.48, -30, cx - 22, -8);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(225, 234, 246, 0.88)";
+      ctx.beginPath();
+      ctx.moveTo(cx - 28, -9);
+      ctx.lineTo(cx - 16, -6);
+      ctx.lineTo(cx - 16, 11);
+      ctx.lineTo(cx - 28, 12);
+      ctx.closePath();
+      ctx.fill();
+
       ctx.restore();
     }
 
-    // Center CNC rotor nut cap highlight
-    ctx.fillStyle = "rgba(225, 238, 255, 0.78)";
+    // Center CNC titanium rotor nut cap
+    const hubGrad = ctx.createRadialGradient(cx - 3, cx - 3, 2, cx, cx, 16);
+    hubGrad.addColorStop(0, "#e2ebf8");
+    hubGrad.addColorStop(0.65, "#6b788c");
+    hubGrad.addColorStop(1, "#1e2530");
+    ctx.fillStyle = hubGrad;
     ctx.beginPath();
-    ctx.arc(cx, cx, 9, 0, Math.PI * 2);
+    ctx.arc(cx, cx, 15, 0, Math.PI * 2);
     ctx.fill();
 
-    return new THREE.CanvasTexture(c);
+    const tex = new THREE.CanvasTexture(c);
+    if (THREE.sRGBEncoding !== undefined) tex.encoding = THREE.sRGBEncoding;
+    return tex;
   }
 
   const BG_MODEL_CATALOG = [
     {
-      key: "hexa",
-      label: "MODEL 01 // HEXA-HEAVY UAV",
-      image: "assets/model-hexa-heavy.png",
-      rotors: [
-        { u: 0.275, v: 0.625, r: 0.15, rx: 1.15, ry: 0.0, blades: 2, dir: 1 },
-        { u: 0.705, v: 0.635, r: 0.15, rx: 1.15, ry: 0.0, blades: 2, dir: -1 },
-        { u: 0.130, v: 0.365, r: 0.14, rx: 1.15, ry: 0.0, blades: 2, dir: -1 },
-        { u: 0.880, v: 0.370, r: 0.14, rx: 1.15, ry: 0.0, blades: 2, dir: 1 },
-        { u: 0.368, v: 0.165, r: 0.13, rx: 1.15, ry: 0.0, blades: 2, dir: 1 },
-        { u: 0.688, v: 0.175, r: 0.13, rx: 1.15, ry: 0.0, blades: 2, dir: -1 }
-      ]
-    },
-    {
       key: "quad",
-      label: "MODEL 02 // TACTICAL QUAD UAV",
+      label: "MODEL 01 // TACTICAL QUAD UAV",
       image: "assets/model-tactical-quad.png",
       rotors: [
-        { u: 0.168, v: 0.405, r: 0.155, rx: 1.16, ry: 0.0, blades: 3, dir: 1 },
-        { u: 0.436, v: 0.180, r: 0.140, rx: 1.16, ry: 0.0, blades: 3, dir: -1 },
-        { u: 0.828, v: 0.300, r: 0.150, rx: 1.16, ry: 0.0, blades: 3, dir: 1 },
-        { u: 0.658, v: 0.615, r: 0.170, rx: 1.16, ry: 0.0, blades: 3, dir: -1 }
+        { u: 0.165, v: 0.415, r: 0.148, rx: 1.18, ry: 0.0, blades: 3, dir: 1 },
+        { u: 0.427, v: 0.200, r: 0.132, rx: 1.18, ry: 0.0, blades: 3, dir: -1 },
+        { u: 0.832, v: 0.312, r: 0.142, rx: 1.18, ry: 0.0, blades: 3, dir: 1 },
+        { u: 0.654, v: 0.608, r: 0.165, rx: 1.18, ry: 0.0, blades: 3, dir: -1 }
       ]
     },
     {
       key: "vtol",
-      label: "MODEL 03 // HYBRID VTOL WING",
+      label: "MODEL 02 // HYBRID VTOL WING",
       image: "assets/model-hybrid-vtol.png",
       rotors: [
-        { u: 0.242, v: 0.458, r: 0.142, rx: 0.35, ry: -0.58, blades: 3, dir: 1 },
-        { u: 0.555, v: 0.608, r: 0.150, rx: 0.35, ry: -0.58, blades: 3, dir: -1 },
-        { u: 0.472, v: 0.285, r: 0.088, rx: 1.18, ry: 0.0, blades: 2, dir: -1 },
-        { u: 0.752, v: 0.398, r: 0.088, rx: 1.18, ry: 0.0, blades: 2, dir: 1 }
-      ]
-    },
-    {
-      key: "fpv",
-      label: "MODEL 04 // CARBON HD FPV",
-      image: "assets/model-carbon-fpv.png",
-      rotors: [
-        { u: 0.188, v: 0.425, r: 0.145, rx: 1.14, ry: 0.0, blades: 3, dir: 1 },
-        { u: 0.472, v: 0.215, r: 0.135, rx: 1.14, ry: 0.0, blades: 3, dir: -1 },
-        { u: 0.838, v: 0.460, r: 0.150, rx: 1.14, ry: 0.0, blades: 3, dir: -1 },
-        { u: 0.562, v: 0.695, r: 0.165, rx: 1.14, ry: 0.0, blades: 3, dir: 1 }
+        { u: 0.238, v: 0.466, r: 0.128, rx: 0.48, ry: -0.68, blades: 3, dir: 1 },
+        { u: 0.550, v: 0.616, r: 0.138, rx: 0.48, ry: -0.68, blades: 3, dir: -1 },
+        { u: 0.468, v: 0.295, r: 0.088, rx: 1.20, ry: 0.0, blades: 2, dir: -1 },
+        { u: 0.754, v: 0.402, r: 0.088, rx: 1.20, ry: 0.0, blades: 2, dir: 1 }
       ]
     }
   ];
@@ -341,11 +351,10 @@
     );
     scene.add(particles);
 
-    const rotorTex2 = createSpinningRotorTexture(2, "rgba(78, 122, 184, 0.26)");
-    const rotorTex3 = createSpinningRotorTexture(3, "rgba(47, 116, 255, 0.3)");
+    const rotorTex2 = createSpinningRotorTexture(2);
+    const rotorTex3 = createSpinningRotorTexture(3);
     const texLoader = new THREE.TextureLoader();
 
-    // Preload all 4 transparent cutout aircraft textures
     const loadedTextures = {};
     BG_MODEL_CATALOG.forEach((spec) => {
       const tex = texLoader.load(spec.image);
@@ -353,7 +362,7 @@
       loadedTextures[spec.key] = tex;
     });
 
-    // Cycle sequentially through all 4 models on every page refresh
+    // Cycle cleanly between the verified blade-free models on every refresh
     let activeIdx = 0;
     try {
       const saved = localStorage.getItem("ultinox_bg_model_idx");
@@ -383,10 +392,9 @@
       const bodyPlane = new THREE.Mesh(new THREE.PlaneGeometry(PLANE_W, PLANE_H), bodyMat);
       root.add(bodyPlane);
 
-      // Mount tilted spinning 3D rotor discs over every motor hub in exact image coordinates
       const rotors = spec.rotors.map((rCfg) => {
         const holder = new THREE.Group();
-        holder.position.set((rCfg.u - 0.5) * PLANE_W, (0.5 - rCfg.v) * PLANE_H, 0.06);
+        holder.position.set((rCfg.u - 0.5) * PLANE_W, (0.5 - rCfg.v) * PLANE_H, 0.07);
         holder.rotation.set(rCfg.rx, rCfg.ry, 0);
 
         const dia = rCfg.r * PLANE_W * 2;
@@ -394,8 +402,7 @@
           map: rCfg.blades === 2 ? rotorTex2 : rotorTex3,
           transparent: true,
           depthWrite: false,
-          blending: THREE.AdditiveBlending,
-          opacity: 0.9,
+          opacity: 0.96,
           side: THREE.DoubleSide
         });
         const disc = new THREE.Mesh(new THREE.PlaneGeometry(dia, dia), discMat);
